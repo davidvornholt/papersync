@@ -11,7 +11,7 @@
   },
   "dependencies": {
     "@papersync/homework": "workspace:*",
-    "effect": "^4.1.5"
+    "effect": "^4.1.7"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.13.0",
