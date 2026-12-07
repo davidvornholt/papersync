@@ -63,6 +63,6 @@ Use Effect extensively wherever it makes sense, because it helps agents write mo
 
 ## Project-specific rules
 
-This is a canonical file from the standards repository. Project-specific rules belong in `AGENTS.local.md`.
-
-@AGENTS.local.md
+- Students capture homework on paper at school and scan it after getting home. Optimize for that daily handoff.
+- Visual intent lives in the shared theme and components. Do not introduce a separate design contract.
+- Runtime deployment is owned by `davidvornholt/personal-infra`.
