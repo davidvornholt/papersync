@@ -8,8 +8,9 @@
   ],
   "scripts": {
     "test:a11y": "turbo run test:a11y",
-    "check": "standards check && turbo run lint check-types test build test:a11y --output-logs=errors-only",
-    "check:fix": "standards check && turbo run lint:fix check-types test build test:a11y --output-logs=errors-only",
+    "test:browser": "turbo run test:browser",
+    "check": "standards check && turbo run lint check-types test build test:browser test:a11y --output-logs=errors-only",
+    "check:fix": "standards check && turbo run lint:fix check-types test build test:browser test:a11y --output-logs=errors-only",
     "lint": "biome check --error-on-warnings .",
     "lint:fix": "biome check --write --error-on-warnings .",
     "dev:web": "turbo run dev --filter @papersync/web"

@@ -1,14 +1,19 @@
 import { expect, it } from 'bun:test';
 import { betterAuth } from 'better-auth';
-import { browserAuth, createSessionCookies } from '../../../a11y/auth-fixture';
+import {
+  allowedAccountId,
+  appOrigin,
+  sessionSecret,
+} from '../../../browser/addresses';
+import { createSessionCookies } from '../../../browser/sign-in';
 import { createAuthOptions } from './options';
 
 const options = createAuthOptions({
-  baseUrl: browserAuth.baseUrl,
-  secret: browserAuth.secret,
+  baseUrl: appOrigin,
+  secret: sessionSecret,
   clientId: 'test-client',
   clientSecret: 'test-client-secret',
-  allowedAccountId: browserAuth.accountId,
+  allowedAccountId,
 });
 
 it('GitHub sign-in admits only the configured account', () => {
@@ -18,7 +23,7 @@ it('GitHub sign-in admits only the configured account', () => {
     source: {
       action: 'sign-in' as const,
       method: 'oauth' as const,
-      oauth: { providerId: 'github', profile: { id: browserAuth.accountId } },
+      oauth: { providerId: 'github', profile: { id: allowedAccountId } },
     },
   };
   expect(gate(allowed)).toBeUndefined();
@@ -36,7 +41,7 @@ it('GitHub sign-in admits only the configured account', () => {
       user: {},
       source: {
         ...allowed.source,
-        oauth: { providerId: 'google', profile: { id: browserAuth.accountId } },
+        oauth: { providerId: 'google', profile: { id: allowedAccountId } },
       },
     }),
   ).toEqual(expect.objectContaining({ error: 'account_not_allowed' }));
@@ -45,13 +50,10 @@ it('GitHub sign-in admits only the configured account', () => {
 it('session validation rejects missing, forged, and obsolete-account cookies', async () => {
   const auth = betterAuth(options);
   const valid = await createSessionCookies();
-  const forged = await createSessionCookies(
-    'a-different-public-test-secret-with-enough-length',
-  );
-  const obsolete = await createSessionCookies(
-    browserAuth.secret,
-    'previous-account',
-  );
+  const forged = await createSessionCookies({
+    secret: 'a-different-public-test-secret-with-enough-length',
+  });
+  const obsolete = await createSessionCookies({ version: 'previous-account' });
   const cookieHeader = (
     cookies: ReadonlyArray<{ readonly name: string; readonly value: string }>,
   ) =>
@@ -62,7 +64,7 @@ it('session validation rejects missing, forged, and obsolete-account cookies', a
     });
   expect(
     (await auth.api.getSession({ headers: cookieHeader(valid) }))?.user.id,
-  ).toBe('test-user');
+  ).toBe('browser-user');
   expect(await auth.api.getSession({ headers: new Headers() })).toBeNull();
   expect(
     await auth.api.getSession({ headers: cookieHeader(forged) }),

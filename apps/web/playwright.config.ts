@@ -1,33 +1,40 @@
-import { createA11yPlaywrightConfig } from '@davidvornholt/a11y-testing/playwright-config';
-import { browserAuth } from './a11y/auth-fixture';
+import { createBrowserTestConfig } from '@davidvornholt/browser-testing/playwright-config';
+import { appOrigin, managedOrigin } from './browser/addresses';
 
-const webServerCommand = 'bun run start --hostname 127.0.0.1 --port 3120';
+const config = createBrowserTestConfig({
+  baseUrl: appOrigin,
+  webServerCommand: 'bun --env-file=.env.local browser/serve.ts',
+});
+const [appServer] = [config.webServer].flat();
+if (appServer === undefined) {
+  throw new Error('The browser test configuration starts no server.');
+}
+
+// PaperSync keeps one timetable. The journeys that change it run on their own
+// after every other journey, which reads the timetable a new installation
+// starts with.
+const timetableJourneys = /timetable\.browser\.ts$/u;
+
 export default {
-  ...createA11yPlaywrightConfig({
-    baseUrl: browserAuth.baseUrl,
-    webServerCommand,
-  }),
-  testIgnore: /(?:managed|scan(?:-background)?)\.a11y\.ts$/u,
-  webServer: {
-    command: webServerCommand,
-    url: `${browserAuth.baseUrl}/login`,
-    reuseExistingServer: false,
-    timeout: 120_000,
-    env: {
-      // biome-ignore lint/style/useNamingConvention: Runtime environment variable name.
-      BETTER_AUTH_URL: browserAuth.baseUrl,
-      // biome-ignore lint/style/useNamingConvention: Runtime environment variable name.
-      BETTER_AUTH_SECRET: browserAuth.secret,
-      // biome-ignore lint/style/useNamingConvention: Runtime environment variable name.
-      GITHUB_CLIENT_ID: 'browser-test-client',
-      // biome-ignore lint/style/useNamingConvention: Runtime environment variable name.
-      GITHUB_CLIENT_SECRET: 'browser-test-client-secret',
-      // biome-ignore lint/style/useNamingConvention: Runtime environment variable name.
-      GITHUB_ALLOWED_ACCOUNT_ID: browserAuth.accountId,
-      // An empty value prevents a host key or Next.js dotenv file from
-      // selecting the paid provider in the local fixture suite.
-      // biome-ignore lint/style/useNamingConvention: Runtime environment variable name.
-      ANTHROPIC_API_KEY: '',
+  ...config,
+  webServer: [
+    appServer,
+    {
+      ...appServer,
+      command: 'bun --env-file=.env.local browser/serve.ts managed',
+      url: managedOrigin,
     },
-  },
+  ],
+  projects: [
+    ...(config.projects ?? []).map((project) => ({
+      ...project,
+      testIgnore: timetableJourneys,
+    })),
+    {
+      name: 'timetable-chromium',
+      testMatch: timetableJourneys,
+      dependencies: (config.projects ?? []).map(({ name }) => name ?? ''),
+      use: (config.projects ?? [])[0]?.use,
+    },
+  ],
 };

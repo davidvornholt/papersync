@@ -1,14 +1,15 @@
-import { scanWcag22AaViolations } from '@davidvornholt/a11y-testing/axe';
-import { expect } from '@playwright/test';
+import { scanWcag22AaViolations } from '@davidvornholt/browser-testing/axe';
 import { defaultSettings } from '../src/shared/settings/schema';
-import { createSessionCookies } from './auth-fixture';
-import { test } from './settings-fixture';
+import { managedOrigin } from './addresses';
+import { expect, test } from './fixtures';
+
+// This server reads scans with Claude through its own API key, as the
+// production instance does.
+test.use({ baseURL: managedOrigin });
 
 test('managed AI hides browser credentials even with an old provider selection', async ({
   page,
-  context,
 }) => {
-  await context.addCookies(await createSessionCookies());
   await page.addInitScript(
     (settings) =>
       localStorage.setItem('papersync-settings', JSON.stringify(settings)),

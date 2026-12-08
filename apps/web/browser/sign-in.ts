@@ -1,15 +1,23 @@
 import { symmetricEncodeJWT } from 'better-auth/crypto';
-export const browserAuth = {
-  baseUrl: 'http://127.0.0.1:3120',
-  secret: 'papersync-public-test-secret-only-for-loopback-browser-tests',
-  accountId: 'browser-test-account',
-};
+import { allowedAccountId, appOrigin, sessionSecret } from './addresses';
+
 const sessionLifetimeSeconds = 3600;
 const millisecondsPerSecond = 1000;
-export const createSessionCookies = async (
-  secret = browserAuth.secret,
-  version = browserAuth.accountId,
-) => {
+
+/**
+ * The cookies that signing in with GitHub leaves. PaperSync keeps no session
+ * store: Better Auth signs the session into these cookies, so the journeys
+ * sign them with the servers' secret instead of going through GitHub.
+ */
+export const createSessionCookies = async ({
+  origin = appOrigin,
+  secret = sessionSecret,
+  version = allowedAccountId,
+}: {
+  readonly origin?: string;
+  readonly secret?: string;
+  readonly version?: string;
+} = {}) => {
   const token = crypto.randomUUID();
   const now = new Date();
   const expiresAt = new Date(
@@ -31,15 +39,15 @@ export const createSessionCookies = async (
   const data = await symmetricEncodeJWT(
     {
       session: {
-        id: 'test-session',
+        id: 'browser-session',
         token,
-        userId: 'test-user',
+        userId: 'browser-user',
         expiresAt,
         createdAt: now,
         updatedAt: now,
       },
       user: {
-        id: 'test-user',
+        id: 'browser-user',
         name: 'Browser test',
         email: 'browser@example.test',
         emailVerified: true,
@@ -57,8 +65,8 @@ export const createSessionCookies = async (
     {
       name: 'papersync.session_token',
       value: encodeURIComponent(signedToken),
-      url: browserAuth.baseUrl,
+      url: origin,
     },
-    { name: 'papersync.session_data', value: data, url: browserAuth.baseUrl },
+    { name: 'papersync.session_data', value: data, url: origin },
   ];
 };
