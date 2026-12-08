@@ -153,8 +153,13 @@ export const test = base.extend<
   ollama: async ({ context, ollamaServer }, use) => {
     const ollama = ollamaServer.reset();
     await context.addInitScript(
-      (settings) =>
-        localStorage.setItem('papersync-settings', JSON.stringify(settings)),
+      (settings) => {
+        // The script also runs in a new page's first `about:blank` document,
+        // where reading `localStorage` throws.
+        if (location.protocol !== 'about:') {
+          localStorage.setItem('papersync-settings', JSON.stringify(settings));
+        }
+      },
       {
         ...defaultSettings,
         ai: { provider: 'ollama', ollamaEndpoint: ollamaServer.endpoint },
