@@ -3,8 +3,9 @@ import process from 'node:process';
 import { serveOnFreshDatabase } from '@davidvornholt/browser-testing/fresh-database';
 import { type ServerMode, serverEnvironment, serverOrigin } from './addresses';
 
+const modes: ReadonlyArray<ServerMode> = ['managed', 'plugin'];
 const mode: ServerMode =
-  process.argv[2] === 'managed' ? 'managed' : 'own-provider';
+  modes.find((candidate) => candidate === process.argv[2]) ?? 'own-provider';
 const { hostname, port } = new URL(serverOrigin(mode));
 
 // Runs the migrations the release runs before the server starts.
@@ -29,8 +30,11 @@ const migrate = (databaseUrl: string) =>
   });
 
 await serveOnFreshDatabase({
-  databasePrefix:
-    mode === 'managed' ? 'papersync_managed' : 'papersync_browser',
+  databasePrefix: {
+    'own-provider': 'papersync_browser',
+    managed: 'papersync_managed',
+    plugin: 'papersync_plugin',
+  }[mode],
   // The journeys start from an empty database, as a new installation does,
   // and save their own homework and timetables.
   prepare: migrate,
