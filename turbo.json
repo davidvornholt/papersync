@@ -30,11 +30,6 @@
       "dependsOn": ["^build"],
       "outputs": []
     },
-    "test:a11y": {
-      "dependsOn": ["build", "test"],
-      "env": ["CI", "DATABASE_URL"],
-      "outputs": []
-    },
     "test:browser": {
       "dependsOn": ["build"],
       "cache": false,

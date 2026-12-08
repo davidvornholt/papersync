@@ -6,18 +6,14 @@
   "scripts": {
     "check-types": "tsc --noEmit",
     "test": "bun test",
-    "build": "bun run src/build.ts",
-    "test:a11y": "playwright test"
+    "build": "bun run src/build.ts"
   },
   "dependencies": {
     "@papersync/homework": "workspace:*",
     "effect": "^4.2.0"
   },
   "devDependencies": {
-    "@axe-core/playwright": "^4.13.0",
-    "@davidvornholt/a11y-testing": "workspace:*",
     "@davidvornholt/typescript-config": "workspace:*",
-    "@playwright/test": "1.65.0",
     "@types/bun": "^1.4.2",
     "@types/node": "^26.6.11",
     "fflate": "^0.8.3",

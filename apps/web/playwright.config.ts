@@ -1,5 +1,5 @@
 import { createBrowserTestConfig } from '@davidvornholt/browser-testing/playwright-config';
-import { appOrigin, managedOrigin } from './browser/addresses';
+import { appOrigin, managedOrigin, pluginOrigin } from './browser/addresses';
 
 const config = createBrowserTestConfig({
   baseUrl: appOrigin,
@@ -23,6 +23,11 @@ export default {
       ...appServer,
       command: 'bun --env-file=.env.local browser/serve.ts managed',
       url: managedOrigin,
+    },
+    {
+      ...appServer,
+      command: 'bun --env-file=.env.local browser/serve.ts plugin',
+      url: pluginOrigin,
     },
   ],
   projects: [

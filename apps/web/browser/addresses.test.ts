@@ -16,6 +16,7 @@ afterEach(() => {
 
 it('keeps the browser servers from a host or dotenv Claude API key', () => {
   expect(serverEnvironment('own-provider').ANTHROPIC_API_KEY).toBe('');
+  expect(serverEnvironment('plugin').ANTHROPIC_API_KEY).toBe('');
   expect(serverEnvironment('managed').ANTHROPIC_API_KEY).toBe(
     'inert-browser-fixture-key',
   );
