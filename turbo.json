@@ -35,6 +35,11 @@
       "env": ["CI", "DATABASE_URL"],
       "outputs": []
     },
+    "test:browser": {
+      "dependsOn": ["build"],
+      "cache": false,
+      "passThroughEnv": ["DATABASE_URL"]
+    },
     "test:watch": {
       "cache": false,
       "persistent": true

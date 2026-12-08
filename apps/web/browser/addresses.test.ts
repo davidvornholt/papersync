@@ -1,9 +1,8 @@
 import { afterEach, expect, it } from 'bun:test';
 // biome-ignore lint/correctness/noNodejsModules: This test restores the disposable process environment used by the browser server.
 import process from 'node:process';
-import defaultConfig from './playwright.config';
-import managedConfig from './playwright-managed.config';
-import { hasClaudeConfiguration } from './src/shared/ocr/services/vision-claude-config';
+import { hasClaudeConfiguration } from '../src/shared/ocr/services/vision-claude-config';
+import { serverEnvironment } from './addresses';
 
 const originalApiKey = process.env.ANTHROPIC_API_KEY;
 
@@ -15,9 +14,9 @@ afterEach(() => {
   }
 });
 
-it('keeps browser OCR fixtures isolated from a host or dotenv Claude API key', () => {
-  expect(defaultConfig.webServer?.env?.ANTHROPIC_API_KEY).toBe('');
-  expect(managedConfig.webServer?.env?.ANTHROPIC_API_KEY).toBe(
+it('keeps the browser servers from a host or dotenv Claude API key', () => {
+  expect(serverEnvironment('own-provider').ANTHROPIC_API_KEY).toBe('');
+  expect(serverEnvironment('managed').ANTHROPIC_API_KEY).toBe(
     'inert-browser-fixture-key',
   );
 

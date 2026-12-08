@@ -1,9 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
-import { scanWcag22AaViolations } from '@davidvornholt/a11y-testing/axe';
-import { expect } from '@playwright/test';
+import { scanWcag22AaViolations } from '@davidvornholt/browser-testing/axe';
 import { defaultSettings } from '../src/shared/settings/schema';
-import { createSessionCookies } from './auth-fixture';
-import { test as it, test } from './settings-fixture';
+import { expect, test as it, test } from './fixtures';
 
 const timetable = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday'].map(
   (day) => ({
@@ -13,6 +11,8 @@ const timetable = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday'].map(
 );
 const removeMath = /^Remove Math from /u;
 const signInProblem = /Check your connection and sign-in/u;
+// The browser keeps this timetable while the server has none, as on a new
+// installation.
 const plannerSettings = {
   ...defaultSettings,
   subjects: [{ id: 'math', name: 'Math' }],
@@ -23,11 +23,7 @@ for (const timezoneId of ['Europe/Berlin', 'America/Los_Angeles']) {
   test.describe(`${timezoneId}`, () => {
     it.use({ timezoneId });
     for (const date of ['2026-09-08T12:00:00', '2025-12-30T12:00:00']) {
-      it(`Tuesday exceptions stay on Tuesday on ${date}`, async ({
-        page,
-        context,
-      }) => {
-        await context.addCookies(await createSessionCookies());
+      it(`Tuesday exceptions stay on Tuesday on ${date}`, async ({ page }) => {
         await page.clock.setFixedTime(new Date(date));
         await page.addInitScript((settings) => {
           localStorage.setItem('papersync-settings', JSON.stringify(settings));
@@ -81,10 +77,7 @@ for (const timezoneId of ['Europe/Berlin', 'America/Los_Angeles']) {
               day.day === 'tuesday' ? { ...day, subjectIds: [] } : day,
             ),
           );
-          await route.fulfill({
-            contentType: 'application/pdf',
-            body: '%PDF-1.4\n%%EOF',
-          });
+          await route.fallback();
         });
         await page
           .getByRole('button', { name: 'Generate PDF', exact: true })
@@ -134,7 +127,6 @@ test('reports an expired sign-in instead of blaming the timetable', async ({
   page,
   context,
 }) => {
-  await context.addCookies(await createSessionCookies());
   await page.addInitScript((settings) => {
     localStorage.setItem('papersync-settings', JSON.stringify(settings));
   }, plannerSettings);

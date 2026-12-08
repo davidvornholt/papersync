@@ -1,104 +1,45 @@
-import { createServer } from 'node:http';
-import { scanWcag22AaViolations } from '@davidvornholt/a11y-testing/axe';
-// biome-ignore lint/correctness/noUnresolvedImports: Playwright re-exports Page through its type declarations; TypeScript verifies this export.
-import type { Page } from '@playwright/test';
-import { expect } from '@playwright/test';
-import { defaultSettings } from '../src/shared/settings/schema';
-import { createSessionCookies } from './auth-fixture';
-import { createPlannerImage } from './planner-image';
-import { test } from './settings-fixture';
+import { scanWcag22AaViolations } from '@davidvornholt/browser-testing/axe';
+import type * as playwright from '@playwright/test';
+import { expect, type FakeOllama, test } from './fixtures';
+import { pickPhotos, sheetPhotos } from './photos';
 
-const entry = {
+// A scan in progress lives in the browser until it is saved: its photos, the
+// analysis the server runs for it, and the review. These journeys leave,
+// reload, and come back while that happens.
+
+const acceptedStatus = 202;
+const read = {
   day: 'Monday',
   subject: 'Math',
   content: 'Exercises 1–3',
   dueDate: '2026-01-02',
 };
-const modelResponse = JSON.stringify({
-  weekId: '2026-W01',
-  entries: [entry],
-  confidence: 1,
-});
-const acceptedStatus = 202;
-let endpoint = '';
-let modelHeld = Promise.withResolvers<void>();
-const modelRequests: Array<{ readonly images: ReadonlyArray<string> }> = [];
-const server = createServer((request, response) => {
-  let body = '';
-  request.on('data', (chunk) => {
-    body += chunk;
-  });
-  request.on('end', async () => {
-    modelRequests.push(JSON.parse(body));
-    await modelHeld.promise;
-    response.setHeader('content-type', 'application/json');
-    response.end(JSON.stringify({ response: modelResponse }));
-  });
-});
-test.beforeAll(async () => {
-  await new Promise<void>((resolve, reject) => {
-    server.once('error', reject);
-    server.listen(0, '127.0.0.1', resolve);
-  });
-  const address = server.address();
-  if (address && typeof address === 'object') {
-    endpoint = `http://127.0.0.1:${address.port}`;
-  }
-  expect(endpoint).not.toBe('');
-});
-test.beforeEach(async ({ context }) => {
-  modelHeld = Promise.withResolvers<void>();
-  modelRequests.length = 0;
-  await context.addCookies(await createSessionCookies());
-  await context.addInitScript(
-    (settings) =>
-      localStorage.setItem('papersync-settings', JSON.stringify(settings)),
-    {
-      ...defaultSettings,
-      ai: { provider: 'ollama', ollamaEndpoint: endpoint },
-    },
-  );
-});
-test.afterEach(() => modelHeld.resolve());
-test.afterAll(async () => {
-  await new Promise<void>((resolve) => server.close(() => resolve()));
-});
-
-const imageFile = async (page: Page, name: string, week = '2026-W01') => ({
-  name,
-  mimeType: 'image/png',
-  buffer: Buffer.from(
-    (await createPlannerImage(page, week)).split(',')[1] ?? '',
-    'base64',
-  ),
-});
+const readSheet = (ollama: FakeOllama) =>
+  ollama.answer({ weekId: '2026-W01', entries: [read], confidence: 1 });
 
 test('front and back are analyzed together and survive leaving the page', async ({
   page,
+  ollama,
 }) => {
+  readSheet(ollama);
+  const answer = ollama.hold();
   await page.goto('/scan');
-  const picker = page.getByLabel('Select images from device');
-  await expect(picker).toBeEnabled();
-  await picker.setInputFiles([
-    await imageFile(page, 'front.png'),
-    await imageFile(page, 'back.png'),
-  ]);
-  const pages = page.getByRole('list', { name: 'Photos of the sheet' });
-  await expect(pages.getByRole('listitem')).toHaveCount(2);
+  await pickPhotos(page, ['front.png', 'back.png']);
+  await expect(sheetPhotos(page)).toHaveCount(2);
   await page.getByRole('button', { name: 'Analyze 2 photos' }).click();
   await expect(page.getByText('Analyzing handwriting…')).toBeVisible();
-  await expect.poll(() => modelRequests.length).toBe(1);
-  expect(modelRequests[0]?.images).toHaveLength(2);
+  await expect.poll(() => ollama.requests.length).toBe(1);
+  expect(ollama.requests[0]?.images).toHaveLength(2);
 
   // The phone discards the tab while the server keeps analyzing.
   await page.reload();
   await expect(page.getByText('Analyzing handwriting…')).toBeVisible();
-  await expect(pages.getByRole('listitem')).toHaveCount(2);
+  await expect(sheetPhotos(page)).toHaveCount(2);
   expect(await scanWcag22AaViolations(page)).toEqual([]);
-  modelHeld.resolve();
+  answer();
   const task = page.getByLabel('Task');
-  await expect(task).toHaveValue(entry.content);
-  expect(modelRequests).toHaveLength(1);
+  await expect(task).toHaveValue(read.content);
+  expect(ollama.requests).toHaveLength(1);
 
   await task.fill('Exercises 1–4');
   await page.reload();
@@ -116,42 +57,80 @@ test('front and back are analyzed together and survive leaving the page', async 
   expect(await scanWcag22AaViolations(page)).toEqual([]);
   await page.keyboard.press('Escape');
   await page.getByRole('button', { name: 'Remove page 1' }).click();
-  await expect(pages.getByRole('listitem')).toHaveCount(1);
+  await expect(sheetPhotos(page)).toHaveCount(1);
   await page.getByRole('button', { name: 'Start over' }).click();
   // Observe the reset render before navigation can discard its state update.
-  await expect(pages.getByRole('listitem')).toHaveCount(0);
+  await expect(sheetPhotos(page)).toHaveCount(0);
   await expect(page.getByLabel('Task')).toHaveCount(0);
   await page.reload();
   await expect(page.getByRole('button', { name: 'Take photo' })).toBeVisible();
   await expect(page.getByLabel('Task')).toHaveCount(0);
 });
 
-test('cancelling stops the analysis on the server', async ({ page }) => {
+test('cancelling stops the analysis on the server', async ({
+  page,
+  ollama,
+}) => {
+  readSheet(ollama);
+  ollama.hold();
   await page.goto('/scan');
-  const picker = page.getByLabel('Select images from device');
-  await expect(picker).toBeEnabled();
-  await picker.setInputFiles([await imageFile(page, 'sheet.png')]);
+  await pickPhotos(page, ['sheet.png']);
   await page
     .getByRole('button', { name: 'Analyze photo', exact: true })
     .click();
-  const cancel = page.getByRole('button', { name: 'Cancel analysis' });
   await expect(page.getByText('Analyzing handwriting…')).toBeVisible();
-  const cancelled = page.waitForRequest(
-    (request) =>
-      request.method() === 'DELETE' && request.url().includes('/api/scans/'),
+  const cancelled = page.waitForResponse(
+    (response) =>
+      response.request().method() === 'DELETE' &&
+      response.url().includes('/api/scans/'),
   );
-  await cancel.click();
-  await cancelled;
-  await expect(
-    page.getByText('Add photos of the sheet to see its homework'),
-  ).toBeVisible();
+  await page.getByRole('button', { name: 'Cancel analysis' }).click();
+  expect((await cancelled).ok()).toBe(true);
+  const empty = page.getByText('Add photos of the sheet to see its homework');
+  await expect(empty).toBeVisible();
   await page.reload();
-  await expect(
-    page.getByText('Add photos of the sheet to see its homework'),
-  ).toBeVisible();
+  await expect(empty).toBeVisible();
   await expect(
     page.getByRole('button', { name: 'Analyze photo', exact: true }),
   ).toBeEnabled();
+});
+
+const goTo = async (page: playwright.Page, name: string, path: string) => {
+  await page.getByRole('link', { name, exact: true }).click();
+  await expect(page).toHaveURL(path);
+};
+
+test('leaving Scan during the upload resumes the analysis on return', async ({
+  page,
+  ollama,
+}) => {
+  readSheet(ollama);
+  const answer = ollama.hold();
+  await page.goto('/scan');
+  await pickPhotos(page, ['sheet.png']);
+  // The upload is held until the person has left Scan.
+  const upload = Promise.withResolvers<void>();
+  await page.route('**/api/scans', async (route) => {
+    await upload.promise;
+    await route.fallback();
+  });
+  const submitted = page.waitForResponse(
+    (response) =>
+      response.url().endsWith('/api/scans') &&
+      response.request().method() === 'POST',
+  );
+  await page
+    .getByRole('button', { name: 'Analyze photo', exact: true })
+    .click();
+  await expect(page.getByText('Uploading photos…')).toBeVisible();
+  await goTo(page, 'Settings', '/settings');
+  upload.resolve();
+  const submission = await submitted;
+  expect(submission.status(), await submission.text()).toBe(acceptedStatus);
+  await expect.poll(() => ollama.requests.length).toBe(1);
+  answer();
+  await goTo(page, 'Scan', '/scan');
+  await expect(page.getByLabel('Task')).toHaveValue(read.content);
 });
 
 // Longer than the two seconds Scan waits before it unlocks without the draft.
@@ -163,7 +142,7 @@ const camera = { width: 4000, height: 3000, fontSize: 160, margin: 200 };
 const reduced = { width: 2048, height: 1536 };
 
 const cameraPhoto = async (
-  page: Page,
+  page: playwright.Page,
   name: string,
   background: 'white' | 'transparent' = 'white',
 ) => {
@@ -200,7 +179,7 @@ type StoredPage = {
   height: number;
   mostlyLight: boolean;
 };
-const readStoredPages = (page: Page) =>
+const readStoredPages = (page: playwright.Page) =>
   page.evaluate(
     () =>
       new Promise<Array<StoredPage>>((resolve, reject) => {
@@ -241,64 +220,23 @@ const readStoredPages = (page: Page) =>
       }),
   );
 
-test('large photos are reduced before upload', async ({ page }) => {
-  await page.goto('/scan');
-  const picker = page.getByLabel('Select images from device');
-  await expect(picker).toBeEnabled();
-  await picker.setInputFiles(await cameraPhoto(page, 'camera.png'));
-  await expect(page.getByAltText('Page 1 of the sheet')).toBeVisible();
-  const [stored] = await readStoredPages(page);
-  expect(stored).toEqual({ type: 'image/jpeg', ...reduced, mostlyLight: true });
-});
-
-test('large transparent images keep dark writing readable', async ({
+test('large photos are reduced before upload, and transparent ones keep dark writing readable', async ({
   page,
 }) => {
   await page.goto('/scan');
   const picker = page.getByLabel('Select images from device');
   await expect(picker).toBeEnabled();
-  await picker.setInputFiles(
+  await picker.setInputFiles([
+    await cameraPhoto(page, 'camera.png'),
     await cameraPhoto(page, 'transparent.png', 'transparent'),
-  );
-  await expect(page.getByAltText('Page 1 of the sheet')).toBeVisible();
-  const [stored] = await readStoredPages(page);
-  expect(stored).toEqual({ type: 'image/jpeg', ...reduced, mostlyLight: true });
-});
-
-const goTo = async (page: Page, name: string, path: string) => {
-  await page.getByRole('link', { name, exact: true }).click();
-  await expect(page).toHaveURL(path);
-};
-
-test('leaving Scan during the upload resumes the analysis on return', async ({
-  page,
-}) => {
-  await page.goto('/scan');
-  const picker = page.getByLabel('Select images from device');
-  await expect(picker).toBeEnabled();
-  await picker.setInputFiles([await imageFile(page, 'sheet.png')]);
-  const upload = Promise.withResolvers<void>();
-  await page.route('**/api/scans', async (route) => {
-    await upload.promise;
-    await route.continue();
-  });
-  const submitted = page.waitForResponse(
-    (response) =>
-      response.url().endsWith('/api/scans') &&
-      response.request().method() === 'POST',
-  );
-  await page
-    .getByRole('button', { name: 'Analyze photo', exact: true })
-    .click();
-  await expect(page.getByText('Uploading photos…')).toBeVisible();
-  await goTo(page, 'Settings', '/settings');
-  upload.resolve();
-  const submission = await submitted;
-  expect(submission.status(), await submission.text()).toBe(acceptedStatus);
-  await expect.poll(() => modelRequests.length).toBe(1);
-  modelHeld.resolve();
-  await goTo(page, 'Scan', '/scan');
-  await expect(page.getByLabel('Task')).toHaveValue(entry.content);
+  ]);
+  await expect(sheetPhotos(page)).toHaveCount(2);
+  await expect
+    .poll(() => readStoredPages(page))
+    .toEqual([
+      { type: 'image/jpeg', ...reduced, mostlyLight: true },
+      { type: 'image/jpeg', ...reduced, mostlyLight: true },
+    ]);
 });
 
 test('photos picked just before leaving Scan are kept', async ({
@@ -333,10 +271,9 @@ test('photos picked just before leaving Scan are kept', async ({
     '2',
   );
   await goTo(page, 'Scan', '/scan');
-  const pages = page.getByRole('list', { name: 'Photos of the sheet' });
-  await expect(pages.getByRole('listitem')).toHaveCount(2);
+  await expect(sheetPhotos(page)).toHaveCount(2);
   await page.reload();
-  await expect(pages.getByRole('listitem')).toHaveCount(2);
+  await expect(sheetPhotos(page)).toHaveCount(2);
 });
 
 test('a slow browser store does not lose the scan', async ({
@@ -362,18 +299,15 @@ test('a slow browser store does not lose the scan', async ({
     };
   }, slowStoreMilliseconds);
   await page.goto('/scan');
-  const picker = page.getByLabel('Select images from device');
-  await expect(picker).toBeEnabled();
-  await picker.setInputFiles([await imageFile(page, 'sheet.png')]);
-  const pages = page.getByRole('list', { name: 'Photos of the sheet' });
-  await expect(pages.getByRole('listitem')).toHaveCount(1);
+  await pickPhotos(page, ['sheet.png']);
+  await expect(sheetPhotos(page)).toHaveCount(1);
   await expect
     .poll(async () => (await readStoredPages(page)).length, {
       timeout: slowStoreTimeout,
     })
     .toBe(1);
   await page.reload();
-  await expect(pages.getByRole('listitem')).toHaveCount(1, {
+  await expect(sheetPhotos(page)).toHaveCount(1, {
     timeout: slowStoreTimeout,
   });
 });
