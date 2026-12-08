@@ -18,7 +18,7 @@
     "@effect/sql-pg": "^4.1.7",
     "drizzle-kit": "^0.31.11",
     "drizzle-orm": "^0.45.4",
-    "effect": "^4.1.7",
+    "effect": "^4.2.0",
     "pg": "^8.23.0"
   },
   "devDependencies": {
