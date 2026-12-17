@@ -8,7 +8,7 @@ export const NotifyWhenDone = (): React.ReactElement | null => {
   const { access, request } = useNotificationPermission();
   if (access === 'granted') {
     return (
-      <p className="mt-3 max-w-xs text-muted text-sm">
+      <p className="mt-3 max-w-xs text-graphite text-sm">
         PaperSync will notify you if you’re in another app when it’s done.
       </p>
     );

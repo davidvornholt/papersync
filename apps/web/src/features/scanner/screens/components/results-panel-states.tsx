@@ -9,8 +9,8 @@ export const ResultsEmptyState = (): React.ReactElement => (
     key="empty"
     className="flex flex-1 flex-col items-center justify-center py-16 text-center"
   >
-    <p className="font-medium text-foreground">No new entries detected</p>
-    <p className="mt-1 text-muted text-sm">
+    <p className="font-medium text-ink">No new entries detected</p>
+    <p className="mt-1 text-graphite text-sm">
       The scan may not contain handwritten content
     </p>
   </StateView>
@@ -28,10 +28,10 @@ export const ResultsProcessingState = ({
     className="flex flex-1 flex-col items-center justify-center py-16 text-center"
   >
     <Spinner size="lg" />
-    <p role="status" className="mt-4 font-medium text-foreground">
+    <p role="status" className="mt-4 font-medium text-ink">
       {isUploading ? 'Uploading photos…' : 'Analyzing handwriting…'}
     </p>
-    <p className="mt-1 max-w-xs text-muted text-sm">
+    <p className="mt-1 max-w-xs text-graphite text-sm">
       {isUploading
         ? 'Keep PaperSync open until the upload finishes.'
         : 'You can switch apps or lock your phone. The result will be here when you come back.'}
@@ -48,8 +48,8 @@ export const ResultsIdleState = (): React.ReactElement => (
     key="idle"
     className="flex flex-1 flex-col items-center justify-center py-16 text-center"
   >
-    <p className="text-muted">Add photos of the sheet to see its homework</p>
-    <p className="mt-1 text-muted-light text-sm">
+    <p className="text-graphite">Add photos of the sheet to see its homework</p>
+    <p className="mt-1 text-sm">
       Photograph the front and back; PaperSync reads them together
     </p>
   </StateView>
@@ -64,7 +64,7 @@ export const ResultsErrorState = ({
     key="error"
     className="flex flex-1 flex-col items-center justify-center py-16 text-center"
   >
-    <p className="font-medium text-foreground">Processing failed</p>
-    <p className="mt-1 text-muted text-sm">{message}</p>
+    <p className="font-medium text-ink">Processing failed</p>
+    <p className="mt-1 text-graphite text-sm">{message}</p>
   </StateView>
 );

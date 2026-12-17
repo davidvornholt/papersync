@@ -1,5 +1,4 @@
 import { scanWcag22AaViolations } from '@davidvornholt/browser-testing/axe';
-import { defaultSettings } from '../src/shared/settings/schema';
 import { managedOrigin } from './addresses';
 import { expect, test } from './fixtures';
 
@@ -13,10 +12,7 @@ test('managed AI hides browser credentials even with an old provider selection',
   await page.addInitScript(
     (settings) =>
       localStorage.setItem('papersync-settings', JSON.stringify(settings)),
-    {
-      ...defaultSettings,
-      ai: { provider: 'ollama', ollamaEndpoint: 'http://localhost:11434' },
-    },
+    { ai: { provider: 'ollama', ollamaEndpoint: 'http://localhost:11434' } },
   );
   await page.goto('/settings');
   await expect(

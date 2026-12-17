@@ -1,6 +1,5 @@
 import { Effect, Schema } from 'effect';
 import {
-  createDefaultTimetable,
   defaultSettings,
   type Settings,
   SettingsSchema,
@@ -9,11 +8,11 @@ import {
 import { SettingsStorageError } from './settings-storage-error';
 
 const storageKey = 'papersync-settings';
-const storedSettingsSchema = Schema.fromJsonString(
-  Schema.Record(Schema.String, Schema.Unknown),
+const StoredAISchema = Schema.fromJsonString(
+  Schema.Struct({ ai: SettingsSchema.fields.ai }),
 );
 
-const loadBrowserSettings = () =>
+const loadBrowserAI = () =>
   Effect.try({
     try: () => globalThis.localStorage.getItem(storageKey),
     catch: () =>
@@ -23,18 +22,12 @@ const loadBrowserSettings = () =>
   }).pipe(
     Effect.flatMap((stored) =>
       stored
-        ? Schema.decodeUnknownEffect(storedSettingsSchema)(stored).pipe(
-            Effect.flatMap((parsed) =>
-              Schema.decodeUnknownEffect(SettingsSchema)({
-                ...defaultSettings,
-                ...parsed,
-                timetable: parsed.timetable ?? createDefaultTimetable(),
-              }),
-            ),
+        ? Schema.decodeUnknownEffect(StoredAISchema)(stored).pipe(
+            Effect.map(({ ai }) => ai),
           )
-        : Effect.succeed(defaultSettings),
+        : Effect.succeed(defaultSettings.ai),
     ),
-    Effect.orElseSucceed(() => defaultSettings),
+    Effect.orElseSucceed(() => defaultSettings.ai),
   );
 
 const requestSettings = (init: RequestInit) =>
@@ -66,9 +59,9 @@ const requestSettings = (init: RequestInit) =>
 export const loadSettings = () =>
   Effect.gen(function* () {
     const remote = yield* requestSettings({ method: 'GET' });
-    const local = yield* loadBrowserSettings();
+    const ai = yield* loadBrowserAI();
     return {
-      settings: { ...local, ...(remote.school ?? {}) },
+      settings: { ...defaultSettings, ai, ...(remote.school ?? {}) },
       revision: remote.revision,
     };
   });
@@ -79,14 +72,17 @@ export const saveSettings = (settings: Settings, revision: string | null) =>
     // failure cannot commit a new revision that the caller never receives.
     yield* Effect.try({
       try: () =>
-        globalThis.localStorage.setItem(storageKey, JSON.stringify(settings)),
+        globalThis.localStorage.setItem(
+          storageKey,
+          JSON.stringify({ ai: settings.ai }),
+        ),
       catch: () =>
         new SettingsStorageError({
           message:
             'Browser storage could not save your AI settings. Check available space and browser privacy settings.',
         }),
     });
-    const saved = yield* requestSettings({
+    return yield* requestSettings({
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -94,13 +90,4 @@ export const saveSettings = (settings: Settings, revision: string | null) =>
         school: { subjects: settings.subjects, timetable: settings.timetable },
       }),
     });
-    // A failed server write leaves the local migration source intact. Once saved,
-    // the server is authoritative even if removing the local copy fails.
-    yield* Effect.try(() =>
-      globalThis.localStorage.setItem(
-        storageKey,
-        JSON.stringify({ ai: settings.ai }),
-      ),
-    ).pipe(Effect.ignore);
-    return saved;
   });

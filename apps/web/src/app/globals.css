@@ -1,13 +1,3 @@
-/* =============================================================================
-   apps/web — global stylesheet
-   -----------------------------------------------------------------------------
-   The web app composes Tailwind v4 with the shared editorial theme from
-   `@papersync/ui`. The theme contributes design tokens (via `@theme inline`),
-   typography, editorial primitives, the button system, motion, and layout
-   shells. App-specific overrides — and only app-specific overrides — should
-   live here.
-   ============================================================================= */
-
 /* biome-ignore lint/nursery/useLayeredStyles: Tailwind declares the theme, base, components, and utilities layers itself. */
 @import "tailwindcss";
 /* biome-ignore lint/nursery/useLayeredStyles: The shared theme contributes to those same layers and owns the global reduced-motion override. */

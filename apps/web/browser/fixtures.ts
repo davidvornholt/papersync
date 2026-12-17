@@ -1,6 +1,5 @@
 import { createServer, type Server } from 'node:http';
 import { test as base } from '@playwright/test';
-import { defaultSettings } from '../src/shared/settings/schema';
 import { createSessionCookies } from './sign-in';
 
 const tooManyRequests = 429;
@@ -160,10 +159,7 @@ export const test = base.extend<
           localStorage.setItem('papersync-settings', JSON.stringify(settings));
         }
       },
-      {
-        ...defaultSettings,
-        ai: { provider: 'ollama', ollamaEndpoint: ollamaServer.endpoint },
-      },
+      { ai: { provider: 'ollama', ollamaEndpoint: ollamaServer.endpoint } },
     );
     await use(ollama);
     ollamaServer.releaseAll();

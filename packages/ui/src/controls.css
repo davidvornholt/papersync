@@ -1,7 +1,3 @@
-/* =============================================================================
-   Surfaces — paper, framed by hairlines
-   ============================================================================= */
-
 .paper-card {
   background: var(--color-surface);
   border: 1px solid var(--color-hairline);
@@ -18,28 +14,12 @@
   padding-block-end: clamp(2rem, 4vw, 3rem);
 }
 
-/* =============================================================================
-   Buttons — 0px corners, micro-interactions carry the affordance.
-
-   Vocabulary:
-   - `.btn-ink`     — the loud committal action (primary).
-   - `.btn-quiet`   — the second-string option (secondary).
-   - `.btn-ghost`   — text-only with an underline that draws on hover.
-   - `.btn-arrow`   — an inline arrow icon that slides on parent hover.
-   - `.btn-sm/md/lg` — size modifiers, mix into any of the above.
-
-   Rules of the house:
-   - Buttons never move and never change size on hover or press. Width,
-     height, padding, border-width, and letter-spacing are constant across
-     `:hover` / `:active` / `:focus`. The affordance is the colour wash and
-     the inline arrow shift.
-   - `color` is set on every state explicitly so the global `a:hover` rule
-     (which paints links oxblood) cannot bleed through and leave button
-     labels unreadable on top of an oxblood background.
-   - `:where(...)` keeps the base specificity at zero so size modifiers,
-     consumer classNames, and the explicit state overrides win cleanly.
-   ============================================================================= */
-
+/* Buttons never move or change size on hover, press, or focus: width,
+   height, padding, border width, and letter spacing stay constant, and the
+   colour wash and the arrow shift carry the affordance. Every state sets
+   `color` so the global `a:hover` rule cannot paint labels oxblood on an
+   oxblood background. `:where(...)` keeps the base specificity at zero so
+   size modifiers, consumer classes, and state overrides win. */
 :where(.btn, .btn-ink, .btn-quiet, .btn-ghost) {
   display: inline-flex;
   align-items: center;
