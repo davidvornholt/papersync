@@ -50,9 +50,16 @@ it('loads the server timetable ahead of stale browser data, retaining local AI s
   expect(result.settings.ai.provider).toBe('ollama');
 });
 
-it('starts a new installation with the default subjects and timetable', async () => {
+it('keeps only browser AI settings when the server has no timetable', async () => {
+  const ai = { provider: 'ollama', ollamaEndpoint: 'http://localhost:12345' };
+  stored = JSON.stringify({
+    ai,
+    subjects: [{ id: 'spanish', name: 'Spanish' }],
+    timetable: [{ day: 'monday', subjectIds: ['spanish'] }],
+  });
   const result = await Effect.runPromise(loadSettings());
   expect(result.revision).toBeNull();
+  expect(result.settings.ai).toEqual(ai);
   expect(result.settings.subjects).toEqual(defaultSettings.subjects);
   expect(result.settings.timetable).toEqual(defaultSettings.timetable);
 });
