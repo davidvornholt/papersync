@@ -5,9 +5,9 @@ import { pickPhotos, sheetPhotos } from './photos';
 
 // A scan in progress lives in the browser until it is saved: its photos, the
 // analysis the server runs for it, and the review. These journeys leave,
-// reload, and come back while that happens. The browser stores each change a
-// few milliseconds after it is made, and a reload within that time loses it,
-// so each journey waits for the stored copy before it reloads.
+// reload, and come back while that happens. A change survives a reload once
+// the browser has committed it to IndexedDB, so each journey waits for the
+// stored copy before it reloads.
 
 const acceptedStatus = 202;
 

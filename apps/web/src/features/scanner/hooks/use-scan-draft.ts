@@ -40,7 +40,6 @@ const reportWriteFailure = (
       ? Effect.sync(() => onRefused(error))
       : logStoreFailure(error),
   );
-/** Stores newly prepared photos at once; see `scanDraft.addPages`. */
 export const storePreparedPages = (
   pages: ReadonlyArray<ScanPage>,
   onConflict: (error: ScanDraftConflictError) => void,
