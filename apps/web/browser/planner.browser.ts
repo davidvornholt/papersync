@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { scanWcag22AaViolations } from '@davidvornholt/browser-testing/axe';
-import type * as playwright from '@playwright/test';
+import { managedOrigin } from './addresses';
 import { expect, test as it, test } from './fixtures';
 
 const timetable = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday'].map(
@@ -13,14 +13,22 @@ const removeMath = /^Remove Math from /u;
 const signInProblem = /Check your connection and sign-in/u;
 const school = { subjects: [{ id: 'math', name: 'Math' }], timetable };
 
-// Other journeys share this server and read the timetable a new installation
-// starts with, so the planner's timetable is answered here instead of stored.
-const serveTimetable = (page: playwright.Page) =>
-  page.route('**/api/settings', (route) =>
-    route.request().method() === 'GET'
-      ? route.fulfill({ json: { revision: null, school } })
-      : route.fallback(),
-  );
+// The main server's timetable must stay empty for the other journeys. On
+// the managed server, the first planner to start saves the shared timetable.
+test.use({ baseURL: managedOrigin });
+const conflictStatus = 409;
+test.beforeEach(async ({ page }) => {
+  const write = await page.request.put('/api/settings', {
+    headers: { origin: managedOrigin },
+    data: { revision: null, school },
+  });
+  const saved =
+    write.status() === conflictStatus
+      ? await page.request.get('/api/settings')
+      : write;
+  expect(saved.ok(), await saved.text()).toBe(true);
+  expect(await saved.json()).toMatchObject({ school });
+});
 
 for (const timezoneId of ['Europe/Berlin', 'America/Los_Angeles']) {
   test.describe(`${timezoneId}`, () => {
@@ -28,7 +36,6 @@ for (const timezoneId of ['Europe/Berlin', 'America/Los_Angeles']) {
     for (const date of ['2026-09-08T12:00:00', '2025-12-30T12:00:00']) {
       it(`Tuesday exceptions stay on Tuesday on ${date}`, async ({ page }) => {
         await page.clock.setFixedTime(new Date(date));
-        await serveTimetable(page);
         await page.goto('/planner');
         const tuesday = page
           .getByRole('listitem')
@@ -128,7 +135,6 @@ test('reports an expired sign-in instead of blaming the timetable', async ({
   page,
   context,
 }) => {
-  await serveTimetable(page);
   await page.goto('/planner');
   const generate = page.getByRole('button', {
     name: 'Generate PDF',
