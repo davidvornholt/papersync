@@ -2,8 +2,10 @@
 
 import { Effect, Result } from 'effect';
 import { type Dispatch, type SetStateAction, useState } from 'react';
+import type { ScanDraftConflictError } from '../errors/scan-client';
 import { scanPageLimit } from '../services/scan-limits';
 import { prepareScanPage } from './scan-page-image';
+import { storePreparedPages } from './use-scan-draft';
 import type { ScanNotify, ScanPage, ScanState } from './use-scan-types';
 
 const clearError = (current: ScanState): ScanState =>
@@ -17,9 +19,11 @@ const markNewPages = (current: ScanState): ScanState =>
 export const useScanPages = ({
   notify,
   setState,
+  onConflict,
 }: {
   readonly notify: ScanNotify;
   readonly setState: Dispatch<SetStateAction<ScanState>>;
+  readonly onConflict: (error: ScanDraftConflictError) => void;
 }) => {
   const [pages, setPages] = useState<ReadonlyArray<ScanPage>>([]);
   const [isPreparing, setIsPreparing] = useState(false);
@@ -51,6 +55,8 @@ export const useScanPages = ({
               [...current, ...prepared].slice(0, scanPageLimit),
             );
             if (prepared.length > 0) {
+              // The person may have left Scan while the photos were prepared.
+              storePreparedPages(prepared, onConflict);
               setState(markNewPages);
             } else {
               setState(clearError);

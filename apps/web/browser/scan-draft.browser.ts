@@ -5,9 +5,40 @@ import { pickPhotos, sheetPhotos } from './photos';
 
 // A scan in progress lives in the browser until it is saved: its photos, the
 // analysis the server runs for it, and the review. These journeys leave,
-// reload, and come back while that happens.
+// reload, and come back while that happens. The browser stores each change a
+// few milliseconds after it is made, and a reload within that time loses it,
+// so each journey waits for the stored copy before it reloads.
 
 const acceptedStatus = 202;
+
+type StoredReview = {
+  jobId: string | null;
+  tasks: Array<string>;
+};
+const readStoredReview = (page: playwright.Page) =>
+  page.evaluate(
+    () =>
+      new Promise<StoredReview>((resolve, reject) => {
+        const open = indexedDB.open('papersync');
+        open.onerror = () => reject(open.error);
+        open.onsuccess = () => {
+          const request = open.result
+            .transaction('scan-draft')
+            .objectStore('scan-draft')
+            .get('review');
+          request.onsuccess = () => {
+            const stored = request.result as
+              | { jobId: string | null; entries: Array<{ content: string }> }
+              | undefined;
+            open.result.close();
+            resolve({
+              jobId: stored?.jobId ?? null,
+              tasks: stored?.entries.map(({ content }) => content) ?? [],
+            });
+          };
+        };
+      }),
+  );
 const read = {
   day: 'Monday',
   subject: 'Math',
@@ -30,6 +61,9 @@ test('front and back are analyzed together and survive leaving the page', async 
   await expect(page.getByText('Analyzing handwriting…')).toBeVisible();
   await expect.poll(() => ollama.requests.length).toBe(1);
   expect(ollama.requests[0]?.images).toHaveLength(2);
+  await expect
+    .poll(async () => (await readStoredReview(page)).jobId)
+    .not.toBeNull();
 
   // The phone discards the tab while the server keeps analyzing.
   await page.reload();
@@ -42,6 +76,9 @@ test('front and back are analyzed together and survive leaving the page', async 
   expect(ollama.requests).toHaveLength(1);
 
   await task.fill('Exercises 1–4');
+  await expect
+    .poll(async () => (await readStoredReview(page)).tasks)
+    .toEqual(['Exercises 1–4']);
   await page.reload();
   await expect(page.getByLabel('Task')).toHaveValue('Exercises 1–4');
   await expect(page.getByText('Sheet week: 2026-W01')).toBeVisible();
@@ -88,6 +125,9 @@ test('cancelling stops the analysis on the server', async ({
   expect((await cancelled).ok()).toBe(true);
   const empty = page.getByText('Add photos of the sheet to see its homework');
   await expect(empty).toBeVisible();
+  await expect
+    .poll(async () => (await readStoredReview(page)).jobId)
+    .toBeNull();
   await page.reload();
   await expect(empty).toBeVisible();
   await expect(
@@ -265,14 +305,15 @@ test('photos picked just before leaving Scan are kept', async ({
   ]);
   await expect(page.getByText('Preparing photos…')).toBeVisible();
   await goTo(page, 'Settings', '/settings');
-  // Both photos finish preparing while Scan is hidden.
+  // Both photos finish preparing and are stored while Scan is hidden, so the
+  // phone may discard the tab before the person returns.
   await expect(page.locator('html')).toHaveAttribute(
     'data-decoded-photos',
     '2',
   );
-  await goTo(page, 'Scan', '/scan');
-  await expect(sheetPhotos(page)).toHaveCount(2);
+  await expect.poll(async () => (await readStoredPages(page)).length).toBe(2);
   await page.reload();
+  await goTo(page, 'Scan', '/scan');
   await expect(sheetPhotos(page)).toHaveCount(2);
 });
 

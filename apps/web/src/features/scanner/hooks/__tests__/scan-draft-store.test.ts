@@ -231,3 +231,31 @@ it('lets a tab keep its own work over an empty stored draft', async () => {
 
   expect(pageIds(await run(makeScanDraftSession().read))).toEqual(['photo-b']);
 });
+
+it('stores prepared photos at once, so the page’s later write changes nothing', async () => {
+  const tabA = makeScanDraftSession();
+  const tabB = makeScanDraftSession();
+  await run(tabA.read);
+  await run(tabA.writePages([photo('photo-a')]));
+  await run(tabA.addPages([photo('photo-b'), photo('photo-c')]));
+  expect(pageIds(await run(makeScanDraftSession().read))).toEqual([
+    'photo-a',
+    'photo-b',
+    'photo-c',
+  ]);
+
+  await run(tabB.read);
+  // What Scan's own write stores once it is shown again.
+  await run(
+    tabA.writePages([photo('photo-a'), photo('photo-b'), photo('photo-c')]),
+  );
+  await run(tabB.writePages([photo('photo-d')]));
+  expect(pageIds(await run(makeScanDraftSession().read))).toEqual(['photo-d']);
+});
+
+it('leaves prepared photos to the page until the tab has read the draft', async () => {
+  const tab = makeScanDraftSession();
+  await run(tab.addPages([photo('photo-a')]));
+
+  expect(pageIds(await run(makeScanDraftSession().read))).toEqual([]);
+});
