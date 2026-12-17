@@ -12,8 +12,6 @@ const StoredAISchema = Schema.fromJsonString(
   Schema.Struct({ ai: SettingsSchema.fields.ai }),
 );
 
-// AI preferences and credentials stay in this browser; the timetable lives on
-// the server.
 const loadBrowserAI = () =>
   Effect.try({
     try: () => globalThis.localStorage.getItem(storageKey),
