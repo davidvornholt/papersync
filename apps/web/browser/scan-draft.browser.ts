@@ -1,13 +1,23 @@
 import { scanWcag22AaViolations } from '@davidvornholt/browser-testing/axe';
 import type * as playwright from '@playwright/test';
 import { expect, type FakeOllama, test } from './fixtures';
-import { pickPhotos, sheetPhotos } from './photos';
+import {
+  holdPreparation,
+  pickPhotos,
+  preparationControls,
+  releasePreparation,
+  sheetPhotos,
+} from './photos';
+import { readStoredPages, readStoredReview } from './stored-draft';
 
 // A scan in progress lives in the browser until it is saved: its photos, the
 // analysis the server runs for it, and the review. These journeys leave,
-// reload, and come back while that happens.
+// reload, and come back while that happens. A change survives a reload once
+// the browser has committed it to IndexedDB, so each journey waits for the
+// stored copy before it reloads.
 
 const acceptedStatus = 202;
+
 const read = {
   day: 'Monday',
   subject: 'Math',
@@ -30,6 +40,9 @@ test('front and back are analyzed together and survive leaving the page', async 
   await expect(page.getByText('Analyzing handwriting…')).toBeVisible();
   await expect.poll(() => ollama.requests.length).toBe(1);
   expect(ollama.requests[0]?.images).toHaveLength(2);
+  await expect
+    .poll(async () => (await readStoredReview(page)).jobId)
+    .not.toBeNull();
 
   // The phone discards the tab while the server keeps analyzing.
   await page.reload();
@@ -42,6 +55,9 @@ test('front and back are analyzed together and survive leaving the page', async 
   expect(ollama.requests).toHaveLength(1);
 
   await task.fill('Exercises 1–4');
+  await expect
+    .poll(async () => (await readStoredReview(page)).tasks)
+    .toEqual(['Exercises 1–4']);
   await page.reload();
   await expect(page.getByLabel('Task')).toHaveValue('Exercises 1–4');
   await expect(page.getByText('Sheet week: 2026-W01')).toBeVisible();
@@ -88,6 +104,9 @@ test('cancelling stops the analysis on the server', async ({
   expect((await cancelled).ok()).toBe(true);
   const empty = page.getByText('Add photos of the sheet to see its homework');
   await expect(empty).toBeVisible();
+  await expect
+    .poll(async () => (await readStoredReview(page)).jobId)
+    .toBeNull();
   await page.reload();
   await expect(empty).toBeVisible();
   await expect(
@@ -135,7 +154,6 @@ test('leaving Scan during the upload resumes the analysis on return', async ({
 
 // Longer than the two seconds Scan waits before it unlocks without the draft.
 const slowStoreMilliseconds = 2500;
-const preparationDelayMilliseconds = 1000;
 // Each read of the stored draft waits for the slow store as well.
 const slowStoreTimeout = 10_000;
 const camera = { width: 4000, height: 3000, fontSize: 160, margin: 200 };
@@ -172,54 +190,6 @@ const cameraPhoto = async (
   };
 };
 
-// The sheet is mostly blank paper, so most stored pixels should be light.
-type StoredPage = {
-  type: string;
-  width: number;
-  height: number;
-  mostlyLight: boolean;
-};
-const readStoredPages = (page: playwright.Page) =>
-  page.evaluate(
-    () =>
-      new Promise<Array<StoredPage>>((resolve, reject) => {
-        const open = indexedDB.open('papersync');
-        open.onerror = () => reject(open.error);
-        open.onsuccess = () => {
-          const request = open.result
-            .transaction('scan-draft')
-            .objectStore('scan-draft')
-            .get('pages');
-          request.onsuccess = async () => {
-            const stored = (request.result ?? []) as Array<{ image: Blob }>;
-            const pages = await Promise.all(
-              stored.map(async ({ image }) => {
-                const bitmap = await createImageBitmap(image);
-                const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
-                const drawing = canvas.getContext('2d');
-                drawing?.drawImage(bitmap, 0, 0);
-                const pixels =
-                  drawing?.getImageData(0, 0, bitmap.width, bitmap.height)
-                    .data ?? new Uint8ClampedArray();
-                let light = 0;
-                for (let index = 0; index < pixels.length; index += 4) {
-                  light += Number((pixels[index] ?? 0) > 200);
-                }
-                return {
-                  type: image.type,
-                  width: bitmap.width,
-                  height: bitmap.height,
-                  mostlyLight: light * 4 > pixels.length / 2,
-                };
-              }),
-            );
-            open.result.close();
-            resolve(pages);
-          };
-        };
-      }),
-  );
-
 test('large photos are reduced before upload, and transparent ones keep dark writing readable', async ({
   page,
 }) => {
@@ -243,20 +213,9 @@ test('photos picked just before leaving Scan are kept', async ({
   page,
   context,
 }) => {
-  // Preparing photos takes a moment on a phone; leave Scan during it.
-  await context.addInitScript((delay) => {
-    const decode = globalThis.createImageBitmap.bind(globalThis);
-    const delayed = (image: ImageBitmapSource, options?: ImageBitmapOptions) =>
-      new Promise((resolve) => setTimeout(resolve, delay))
-        .then(() => decode(image, options))
-        .finally(() => {
-          document.documentElement.dataset.decodedPhotos = String(
-            Number(document.documentElement.dataset.decodedPhotos ?? 0) + 1,
-          );
-        });
-    Object.assign(globalThis, { createImageBitmap: delayed });
-  }, preparationDelayMilliseconds);
+  await preparationControls(context);
   await page.goto('/scan');
+  await holdPreparation(page);
   const picker = page.getByLabel('Select images from device');
   await expect(picker).toBeEnabled();
   await picker.setInputFiles([
@@ -265,14 +224,12 @@ test('photos picked just before leaving Scan are kept', async ({
   ]);
   await expect(page.getByText('Preparing photos…')).toBeVisible();
   await goTo(page, 'Settings', '/settings');
-  // Both photos finish preparing while Scan is hidden.
-  await expect(page.locator('html')).toHaveAttribute(
-    'data-decoded-photos',
-    '2',
-  );
-  await goTo(page, 'Scan', '/scan');
-  await expect(sheetPhotos(page)).toHaveCount(2);
+  // Both photos finish preparing and are stored while Scan is hidden, so the
+  // phone may discard the tab before the person returns.
+  await releasePreparation(page);
+  await expect.poll(async () => (await readStoredPages(page)).length).toBe(2);
   await page.reload();
+  await goTo(page, 'Scan', '/scan');
   await expect(sheetPhotos(page)).toHaveCount(2);
 });
 
@@ -310,4 +267,39 @@ test('a slow browser store does not lose the scan', async ({
   await expect(sheetPhotos(page)).toHaveCount(1, {
     timeout: slowStoreTimeout,
   });
+});
+
+test('a photo added while Scan is hidden is analyzed before saving', async ({
+  page,
+  context,
+  ollama,
+}) => {
+  await preparationControls(context);
+  readSheet(ollama);
+  await page.goto('/scan');
+  await pickPhotos(page, ['front.png']);
+  await page
+    .getByRole('button', { name: 'Analyze photo', exact: true })
+    .click();
+  await expect(page.getByLabel('Task')).toHaveValue(read.content);
+
+  // The back of the sheet joins after the front was read, while the person
+  // is on another page. Saving would clear both photos although only the
+  // front's homework was read.
+  await holdPreparation(page);
+  await pickPhotos(page, ['back.png']);
+  await expect(page.getByText('Preparing photos…')).toBeVisible();
+  await goTo(page, 'Settings', '/settings');
+  await releasePreparation(page);
+  await expect.poll(async () => (await readStoredPages(page)).length).toBe(2);
+  await page.reload();
+  await goTo(page, 'Scan', '/scan');
+  await expect(sheetPhotos(page)).toHaveCount(2);
+  // Scan has restored the draft once it offers the new analysis.
+  await expect(
+    page.getByRole('button', { name: 'Analyze 2 photos again' }),
+  ).toBeEnabled();
+  await expect(
+    page.getByRole('button', { name: 'Approve and save' }),
+  ).toBeDisabled();
 });

@@ -40,6 +40,15 @@ const reportWriteFailure = (
       ? Effect.sync(() => onRefused(error))
       : logStoreFailure(error),
   );
+export const storePreparedPages = (
+  pages: ReadonlyArray<ScanPage>,
+  onConflict: (error: ScanDraftConflictError) => void,
+): void => {
+  Effect.runFork(
+    scanDraft.addPages(pages).pipe(reportWriteFailure(onConflict)),
+  );
+};
+
 // Some private browsing modes answer slowly or never; scanning must not wait.
 const unlockAfterMilliseconds = 2000;
 

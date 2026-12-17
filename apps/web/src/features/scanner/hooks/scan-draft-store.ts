@@ -4,6 +4,7 @@ import {
   ScanDraftConflictError,
   ScanDraftStoreError,
 } from '../errors/scan-client';
+import { scanPageLimit } from '../services/scan-limits';
 import type { ScanPage } from './use-scan-types';
 
 // The scan in progress lives in this browser until it is saved or cleared, so
@@ -278,6 +279,53 @@ export const makeScanDraftSession = () => {
         },
         () => fingerprint === tab.pages,
       );
+    },
+    /**
+     * Store photos as soon as they are prepared, because React pauses Scan's
+     * effects while the page is hidden. Like Scan, this marks an analyzed or
+     * analyzing review as missing the new photos, so it can't be saved for
+     * them. Like the effects, it does nothing before the first read.
+     */
+    addPages: (added: ReadonlyArray<ScanPage>) => {
+      let pages: ReadonlyArray<{ readonly id: string }> = [];
+      let marked: typeof StoredReview.Encoded | null = null;
+      return tab.revision === null
+        ? Effect.void
+        : writeIfCurrent(
+            tab,
+            (store) => {
+              const stored = store.get(pagesKey);
+              stored.onsuccess = () => {
+                const { result }: { readonly result: unknown } = stored;
+                const kept = Schema.is(StoredPages)(result) ? result : [];
+                pages = [
+                  ...kept,
+                  ...added.map(({ id, image }) => ({ id, image })),
+                ].slice(0, scanPageLimit);
+                store.put(pages, pagesKey);
+              };
+              const review = store.get(reviewKey);
+              review.onsuccess = () => {
+                const { result }: { readonly result: unknown } = review;
+                if (
+                  Schema.is(StoredReview)(result) &&
+                  (result.result !== null || result.jobId !== null)
+                ) {
+                  marked = Schema.encodeSync(StoredReview)({
+                    ...result,
+                    hasNewPages: true,
+                  });
+                  store.put(marked, reviewKey);
+                }
+              };
+            },
+            () => {
+              tab.pages = pagesFingerprint(pages);
+              if (marked !== null) {
+                tab.review = JSON.stringify(marked);
+              }
+            },
+          );
     },
     writeReview: (review: StoredReview) =>
       Effect.flatMap(encodeReview(review), (encoded) => {

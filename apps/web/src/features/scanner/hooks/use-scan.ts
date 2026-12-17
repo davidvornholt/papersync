@@ -62,7 +62,11 @@ export const useScan = ({
   const [entries, setEntries] = useState<ReadonlyArray<ExtractedEntry>>([]);
   const revisionRef = useRef(0);
   const warnConflict = useConflictWarning(notify);
-  const pageList = useScanPages({ notify, setState });
+  const pageList = useScanPages({
+    notify,
+    setState,
+    onConflict: warnConflict,
+  });
   const job = useScanJob({ state, setState, setWeek, setEntries, notify });
   const review = useReviewWeek({
     state,

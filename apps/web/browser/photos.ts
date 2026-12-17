@@ -85,3 +85,39 @@ export const sharePhotos = async (
 
 export const waitForServiceWorker = (page: playwright.Page) =>
   page.waitForFunction(() => navigator.serviceWorker.controller !== null);
+
+// Preparing photos takes a moment on a phone, and the journeys leave Scan
+// during it. `holdPreparation` keeps photos picked from then on in
+// preparation until `releasePreparation`, so they finish while Scan is hidden.
+type HeldPreparation = { hold: () => void; release: () => void };
+export const preparationControls = (context: playwright.BrowserContext) =>
+  context.addInitScript(() => {
+    const decode = globalThis.createImageBitmap.bind(globalThis);
+    let held = Promise.withResolvers<void>();
+    held.resolve();
+    const controls: HeldPreparation = {
+      hold: () => {
+        held = Promise.withResolvers<void>();
+      },
+      release: () => held.resolve(),
+    };
+    Object.assign(globalThis, {
+      preparation: controls,
+      createImageBitmap: (
+        image: ImageBitmapSource,
+        options?: ImageBitmapOptions,
+      ) => held.promise.then(() => decode(image, options)),
+    });
+  });
+export const holdPreparation = (page: playwright.Page) =>
+  page.evaluate(() =>
+    (
+      globalThis as unknown as { preparation: HeldPreparation }
+    ).preparation.hold(),
+  );
+export const releasePreparation = (page: playwright.Page) =>
+  page.evaluate(() =>
+    (
+      globalThis as unknown as { preparation: HeldPreparation }
+    ).preparation.release(),
+  );
