@@ -90,7 +90,7 @@ const parseSourceCapabilities = (
   sourceCapabilities: Record<InputSource, SourceCapabilities>;
 } => {
   // Each source states its own limits; the first stated one covers a source that doesn't.
-  // With none stated, the full A4 page is requested as before.
+  // With none stated, the full A4 page is requested.
   const maxWidth = parseDimension(xml, 'scan:MaxWidth', a4Width);
   const maxHeight = parseDimension(xml, 'scan:MaxHeight', a4Height);
   const inputSources: Array<InputSource> = [];

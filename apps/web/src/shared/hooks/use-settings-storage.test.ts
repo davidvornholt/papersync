@@ -50,19 +50,14 @@ it('loads the server timetable ahead of stale browser data, retaining local AI s
   expect(result.settings.ai.provider).toBe('ollama');
 });
 
-it('offers legacy browser subjects for the first save without writing on load', async () => {
-  stored = JSON.stringify({
-    ai: defaultSettings.ai,
-    subjects: [{ id: 'math', name: 'Math' }],
-  });
+it('starts a new installation with the default subjects and timetable', async () => {
   const result = await Effect.runPromise(loadSettings());
   expect(result.revision).toBeNull();
-  expect(result.settings.subjects).toEqual([{ id: 'math', name: 'Math' }]);
+  expect(result.settings.subjects).toEqual(defaultSettings.subjects);
   expect(result.settings.timetable).toEqual(defaultSettings.timetable);
-  expect(fetchMock).toHaveBeenCalledTimes(1);
 });
 
-it('sends only school data and the expected revision, then removes the browser timetable', async () => {
+it('sends only school data and the expected revision, keeping only AI settings in the browser', async () => {
   const settings = {
     ...defaultSettings,
     ai: { ...defaultSettings.ai, googleApiKey: 'private-fixture-key' },
@@ -77,7 +72,7 @@ it('sends only school data and the expected revision, then removes the browser t
   expect(stored).toBe(JSON.stringify({ ai: settings.ai }));
 });
 
-it('preserves the local migration source and reports a stale save', async () => {
+it('reports a stale save', async () => {
   fetchMock.mockResolvedValue(
     Response.json({ error: 'Reload before saving.' }, { status: 409 }),
   );
@@ -85,7 +80,6 @@ it('preserves the local migration source and reports a stale save', async () => 
     saveSettings(defaultSettings, null).pipe(Effect.result),
   );
   expect(result._tag).toBe('Failure');
-  expect(JSON.parse(stored ?? '{}').subjects).toEqual(defaultSettings.subjects);
 });
 
 it('does not substitute defaults when the server is unavailable', async () => {

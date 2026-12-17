@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { scanWcag22AaViolations } from '@davidvornholt/browser-testing/axe';
-import { defaultSettings } from '../src/shared/settings/schema';
+import type * as playwright from '@playwright/test';
 import { expect, test as it, test } from './fixtures';
 
 const timetable = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday'].map(
@@ -11,13 +11,16 @@ const timetable = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday'].map(
 );
 const removeMath = /^Remove Math from /u;
 const signInProblem = /Check your connection and sign-in/u;
-// The browser keeps this timetable while the server has none, as on a new
-// installation.
-const plannerSettings = {
-  ...defaultSettings,
-  subjects: [{ id: 'math', name: 'Math' }],
-  timetable,
-};
+const school = { subjects: [{ id: 'math', name: 'Math' }], timetable };
+
+// Other journeys share this server and read the timetable a new installation
+// starts with, so the planner's timetable is answered here instead of stored.
+const serveTimetable = (page: playwright.Page) =>
+  page.route('**/api/settings', (route) =>
+    route.request().method() === 'GET'
+      ? route.fulfill({ json: { revision: null, school } })
+      : route.fallback(),
+  );
 
 for (const timezoneId of ['Europe/Berlin', 'America/Los_Angeles']) {
   test.describe(`${timezoneId}`, () => {
@@ -25,9 +28,7 @@ for (const timezoneId of ['Europe/Berlin', 'America/Los_Angeles']) {
     for (const date of ['2026-09-08T12:00:00', '2025-12-30T12:00:00']) {
       it(`Tuesday exceptions stay on Tuesday on ${date}`, async ({ page }) => {
         await page.clock.setFixedTime(new Date(date));
-        await page.addInitScript((settings) => {
-          localStorage.setItem('papersync-settings', JSON.stringify(settings));
-        }, plannerSettings);
+        await serveTimetable(page);
         await page.goto('/planner');
         const tuesday = page
           .getByRole('listitem')
@@ -127,9 +128,7 @@ test('reports an expired sign-in instead of blaming the timetable', async ({
   page,
   context,
 }) => {
-  await page.addInitScript((settings) => {
-    localStorage.setItem('papersync-settings', JSON.stringify(settings));
-  }, plannerSettings);
+  await serveTimetable(page);
   await page.goto('/planner');
   const generate = page.getByRole('button', {
     name: 'Generate PDF',
