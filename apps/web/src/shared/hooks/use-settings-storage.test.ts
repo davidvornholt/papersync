@@ -51,7 +51,10 @@ it('loads the server timetable ahead of stale browser data, retaining local AI s
 });
 
 it('keeps only browser AI settings when the server has no timetable', async () => {
-  const ai = { provider: 'ollama', ollamaEndpoint: 'http://localhost:12345' };
+  const ai = {
+    provider: 'ollama',
+    ollamaEndpoint: 'http://localhost:12345',
+  } as const;
   stored = JSON.stringify({
     ai,
     subjects: [{ id: 'spanish', name: 'Spanish' }],
