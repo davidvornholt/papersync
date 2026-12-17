@@ -281,13 +281,16 @@ export const makeScanDraftSession = () => {
       );
     },
     /**
-     * Store photos as soon as they are prepared. Scan writes its pages from an
-     * effect, and React runs no effects while Next.js keeps Scan hidden, so
+     * Store photos as soon as they are prepared. Scan writes its draft from
+     * effects, and React runs no effects while Next.js keeps Scan hidden, so
      * photos prepared after the person left Scan were only stored once they
-     * came back. Like the effect, it does nothing before the first read.
+     * came back. Like Scan, this marks an analyzed or analyzing review as
+     * missing the new photos, so it can't be saved for them. Like the
+     * effects, it does nothing before the first read.
      */
     addPages: (added: ReadonlyArray<ScanPage>) => {
       let pages: ReadonlyArray<{ readonly id: string }> = [];
+      let marked: typeof StoredReview.Encoded | null = null;
       return tab.revision === null
         ? Effect.void
         : writeIfCurrent(
@@ -303,9 +306,26 @@ export const makeScanDraftSession = () => {
                 ].slice(0, scanPageLimit);
                 store.put(pages, pagesKey);
               };
+              const review = store.get(reviewKey);
+              review.onsuccess = () => {
+                const { result }: { readonly result: unknown } = review;
+                if (
+                  Schema.is(StoredReview)(result) &&
+                  (result.result !== null || result.jobId !== null)
+                ) {
+                  marked = Schema.encodeSync(StoredReview)({
+                    ...result,
+                    hasNewPages: true,
+                  });
+                  store.put(marked, reviewKey);
+                }
+              };
             },
             () => {
               tab.pages = pagesFingerprint(pages);
+              if (marked !== null) {
+                tab.review = JSON.stringify(marked);
+              }
             },
           );
     },

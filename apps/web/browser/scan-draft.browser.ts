@@ -279,12 +279,10 @@ test('large photos are reduced before upload, and transparent ones keep dark wri
     ]);
 });
 
-test('photos picked just before leaving Scan are kept', async ({
-  page,
-  context,
-}) => {
-  // Preparing photos takes a moment on a phone; leave Scan during it.
-  await context.addInitScript((delay) => {
+// Preparing photos takes a moment on a phone; the journeys leave Scan during
+// it. The page counts the photos it has finished decoding.
+const delayPreparation = (context: playwright.BrowserContext) =>
+  context.addInitScript((delay) => {
     const decode = globalThis.createImageBitmap.bind(globalThis);
     const delayed = (image: ImageBitmapSource, options?: ImageBitmapOptions) =>
       new Promise((resolve) => setTimeout(resolve, delay))
@@ -296,6 +294,12 @@ test('photos picked just before leaving Scan are kept', async ({
         });
     Object.assign(globalThis, { createImageBitmap: delayed });
   }, preparationDelayMilliseconds);
+
+test('photos picked just before leaving Scan are kept', async ({
+  page,
+  context,
+}) => {
+  await delayPreparation(context);
   await page.goto('/scan');
   const picker = page.getByLabel('Select images from device');
   await expect(picker).toBeEnabled();
@@ -351,4 +355,40 @@ test('a slow browser store does not lose the scan', async ({
   await expect(sheetPhotos(page)).toHaveCount(1, {
     timeout: slowStoreTimeout,
   });
+});
+
+test('a photo added while Scan is hidden is analyzed before saving', async ({
+  page,
+  context,
+  ollama,
+}) => {
+  await delayPreparation(context);
+  readSheet(ollama);
+  await page.goto('/scan');
+  await pickPhotos(page, ['front.png']);
+  await page
+    .getByRole('button', { name: 'Analyze photo', exact: true })
+    .click();
+  await expect(page.getByLabel('Task')).toHaveValue(read.content);
+
+  // The back of the sheet joins after the front was read, while the person
+  // is on another page. Saving would clear both photos although only the
+  // front's homework was read.
+  await pickPhotos(page, ['back.png']);
+  await goTo(page, 'Settings', '/settings');
+  await expect(page.locator('html')).toHaveAttribute(
+    'data-decoded-photos',
+    '2',
+  );
+  await expect.poll(async () => (await readStoredPages(page)).length).toBe(2);
+  await page.reload();
+  await goTo(page, 'Scan', '/scan');
+  await expect(sheetPhotos(page)).toHaveCount(2);
+  // Scan has restored the draft once it offers the new analysis.
+  await expect(
+    page.getByRole('button', { name: 'Analyze 2 photos again' }),
+  ).toBeEnabled();
+  await expect(
+    page.getByRole('button', { name: 'Approve and save' }),
+  ).toBeDisabled();
 });
