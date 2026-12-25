@@ -16,7 +16,7 @@ test('managed AI hides browser credentials even with an old provider selection',
   );
   await page.goto('/settings');
   await expect(
-    page.getByRole('heading', { name: 'Claude Sonnet 5.5' }),
+    page.getByRole('heading', { name: 'Claude Sonnet 5.6' }),
   ).toBeVisible();
   await expect(
     page.getByText('Medium effort through the Claude API.'),

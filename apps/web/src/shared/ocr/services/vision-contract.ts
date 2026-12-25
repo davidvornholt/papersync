@@ -36,4 +36,4 @@ export type VisionProvider = {
 export const VisionProvider = Context.Service<VisionProvider>('VisionProvider');
 
 export const GEMINI_MODEL = 'gemini-3.8-flash';
-export const CLAUDE_MODEL = 'claude-sonnet-5-5';
+export const CLAUDE_MODEL = 'claude-sonnet-5-6';

@@ -61,7 +61,7 @@ const claudeMessage = ({
   output = validOutput,
   text = JSON.stringify(output),
   stopReason = 'end_turn',
-  model = 'claude-sonnet-5-5',
+  model = 'claude-sonnet-5-6',
   content = [{ type: 'text', text }],
 }: {
   readonly output?: unknown;
@@ -97,7 +97,7 @@ const sentRequest = (call = 0) => {
   return new Request(input, init);
 };
 
-it('sends the scan to Sonnet 5.5 on the Claude API with structured output and fallback', async () => {
+it('sends the scan to Sonnet 5.6 on the Claude API with structured output and fallback', async () => {
   fetchSpy.mockResolvedValue(
     claudeMessage({
       output: {
@@ -121,7 +121,7 @@ it('sends the scan to Sonnet 5.5 on the Claude API with structured output and fa
     debugLog.mockRestore();
     expect(debugLogCalls).toBe(0);
   });
-  expect(result.modelUsed).toBe('claude-sonnet-5-5');
+  expect(result.modelUsed).toBe('claude-sonnet-5-6');
   expect(result.data.weekId).toBe(weekId);
   expect(result.data.entries).toEqual([
     {
@@ -161,7 +161,7 @@ it('sends the scan to Sonnet 5.5 on the Claude API with structured output and fa
       }>;
     }>;
   };
-  expect(payload.model).toBe('claude-sonnet-5-5');
+  expect(payload.model).toBe('claude-sonnet-5-6');
   expect(payload.fallbacks).toBe('default');
   expect(payload.thinking.type).toBe('adaptive');
   expect(payload.output_config.effort).toBe('medium');
@@ -200,7 +200,7 @@ it('reports the model that answered after a server-side fallback', async () => {
       content: [
         {
           type: 'fallback',
-          from: { model: 'claude-sonnet-5-5' },
+          from: { model: 'claude-sonnet-5-6' },
           to: { model: 'claude-sonnet-5' },
           trigger: 'refusal',
         },
