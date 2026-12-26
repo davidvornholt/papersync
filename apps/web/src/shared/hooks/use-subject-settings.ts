@@ -1,5 +1,5 @@
 import { type Dispatch, type SetStateAction, useCallback } from 'react';
-import type { Settings, Subject } from '../settings/schema';
+import type { Settings } from '../settings/schema';
 
 export const useSubjectSettings = (
   setSettings: Dispatch<SetStateAction<Settings>>,
@@ -37,11 +37,5 @@ export const useSubjectSettings = (
     },
     [setSettings],
   );
-  const setSubjects = useCallback(
-    (subjects: Array<Subject>): void => {
-      setSettings((prev) => ({ ...prev, subjects }));
-    },
-    [setSettings],
-  );
-  return { addSubject, removeSubject, updateSubject, setSubjects };
+  return { addSubject, removeSubject, updateSubject };
 };

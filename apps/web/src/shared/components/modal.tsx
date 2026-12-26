@@ -2,16 +2,13 @@
 
 import type { ReactNode } from 'react';
 import { useEffect, useId, useRef } from 'react';
-export type ModalSize = 'sm' | 'md' | 'lg' | 'xl' | 'full';
+export type ModalSize = 'sm' | 'md' | 'full';
 export type ModalProps = {
   readonly isOpen: boolean;
   readonly onClose: () => void;
   readonly title?: string;
   readonly description?: string;
   readonly size?: ModalSize;
-  readonly showCloseButton?: boolean;
-  readonly closeOnOverlayClick?: boolean;
-  readonly closeOnEscape?: boolean;
   readonly children: ReactNode;
   readonly footer?: ReactNode;
 };
@@ -19,8 +16,6 @@ export type ModalProps = {
 const sizeClasses: Record<ModalSize, string> = {
   sm: 'max-w-sm',
   md: 'max-w-md',
-  lg: 'max-w-lg',
-  xl: 'max-w-xl',
   full: 'max-w-4xl',
 };
 
@@ -30,9 +25,6 @@ export const Modal = ({
   title,
   description,
   size = 'md',
-  showCloseButton = true,
-  closeOnOverlayClick = true,
-  closeOnEscape = true,
   children,
   footer,
 }: ModalProps) => {
@@ -56,7 +48,7 @@ export const Modal = ({
 
   useEffect(() => {
     const dialog = dialogRef.current;
-    if (!(dialog && closeOnOverlayClick)) {
+    if (!dialog) {
       return;
     }
     const handleClick = (event: MouseEvent) => {
@@ -73,7 +65,7 @@ export const Modal = ({
     };
     dialog.addEventListener('click', handleClick);
     return () => dialog.removeEventListener('click', handleClick);
-  }, [closeOnOverlayClick, onClose]);
+  }, [onClose]);
 
   return (
     <dialog
@@ -82,9 +74,7 @@ export const Modal = ({
       aria-describedby={description ? descriptionId : undefined}
       onCancel={(event) => {
         event.preventDefault();
-        if (closeOnEscape) {
-          onClose();
-        }
+        onClose();
       }}
       className={`paper-dialog m-auto max-h-[90dvh] w-[calc(100%-2rem)] overflow-y-auto border border-hairline bg-paper p-6 text-ink ${sizeClasses[size]}`}
     >
@@ -101,16 +91,14 @@ export const Modal = ({
             </p>
           ) : null}
         </div>
-        {showCloseButton ? (
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close dialog"
-            className="min-h-10 min-w-10 border border-hairline"
-          >
-            ×
-          </button>
-        ) : null}
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Close dialog"
+          className="min-h-10 min-w-10 border border-hairline"
+        >
+          ×
+        </button>
       </div>
       <div className="py-6">{children}</div>
       {footer ? (

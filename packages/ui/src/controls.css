@@ -3,24 +3,13 @@
   border: 1px solid var(--color-hairline);
 }
 
-.paper-flat {
-  background: var(--color-surface);
-  border-block-start: 1px solid var(--color-hairline);
-  border-block-end: 1px solid var(--color-hairline);
-}
-
-.paper-section {
-  padding-block-start: clamp(2rem, 4vw, 3rem);
-  padding-block-end: clamp(2rem, 4vw, 3rem);
-}
-
 /* Buttons never move or change size on hover, press, or focus: width,
    height, padding, border width, and letter spacing stay constant, and the
-   colour wash and the arrow shift carry the affordance. Every state sets
+   colour wash carries the affordance. Every state sets
    `color` so the global `a:hover` rule cannot paint labels oxblood on an
    oxblood background. `:where(...)` keeps the base specificity at zero so
    size modifiers, consumer classes, and state overrides win. */
-:where(.btn, .btn-ink, .btn-quiet, .btn-ghost) {
+:where(.btn-ink, .btn-quiet, .btn-ghost) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -43,11 +32,9 @@
     color 200ms var(--ease-press);
 }
 
-.btn:disabled,
 .btn-ink:disabled,
 .btn-quiet:disabled,
 .btn-ghost:disabled,
-.btn[aria-disabled="true"],
 .btn-ink[aria-disabled="true"],
 .btn-quiet[aria-disabled="true"],
 .btn-ghost[aria-disabled="true"] {
@@ -155,26 +142,7 @@
   letter-spacing: -0.008em;
 }
 
-/* The arrow icon — slides on parent hover, eases back on press. */
-.btn-arrow {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  transition: transform 280ms var(--ease-press);
-}
-
-.btn-ink:hover .btn-arrow,
-.btn-quiet:hover .btn-arrow {
-  transform: translateX(5px);
-}
-
-.btn-ink:active .btn-arrow,
-.btn-quiet:active .btn-arrow {
-  transform: translateX(2px);
-  transition-duration: 80ms;
-}
-
-/* The select chevron and checkbox tick are decorative generated content. */
+/* The select chevron is decorative generated content. */
 .paper-select {
   background-image:
     linear-gradient(45deg, transparent 50%, var(--color-ink) 50%),
@@ -184,19 +152,6 @@
     calc(100% - 0.8rem) center;
   background-size: 0.3rem 0.3rem;
   background-repeat: no-repeat;
-}
-.paper-checkbox:checked::after {
-  content: "";
-  inline-size: 0.65rem;
-  block-size: 0.35rem;
-  border-inline-start: 2px solid currentColor;
-  border-block-end: 2px solid currentColor;
-  transform: translateY(-0.1rem) rotate(-45deg);
-}
-@media (forced-colors: active) {
-  .paper-checkbox::after {
-    display: none;
-  }
 }
 
 /* Dialogs scale up on open and settle back on close. `display` and `overlay`

@@ -13,8 +13,6 @@ import {
   type DayOfWeek,
   defaultSettings,
   type Settings,
-  type Subject,
-  type TimetableDay,
 } from '../settings/schema';
 import { type SaveStatus, useSettingsAutosave } from './use-settings-autosave';
 import { loadSettings } from './use-settings-storage';
@@ -31,8 +29,6 @@ export type UseSettingsReturn = {
   readonly addSubject: (name: string) => void;
   readonly removeSubject: (id: string) => void;
   readonly updateSubject: (id: string, name: string) => void;
-  readonly setSubjects: (subjects: Array<Subject>) => void;
-  readonly updateTimetable: (timetable: Array<TimetableDay>) => void;
   readonly addSubjectToDay: (day: DayOfWeek, subjectId: string) => void;
   readonly removeSubjectFromDay: (day: DayOfWeek, subjectId: string) => void;
 };

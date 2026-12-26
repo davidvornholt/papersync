@@ -9,35 +9,8 @@
   }
 }
 
-@keyframes inkDraw {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: scaleX(1);
-  }
-}
-
-@keyframes softFade {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
 .animate-rise {
   animation: paperRise var(--transition-stately) var(--ease-draw) both;
-}
-
-.animate-fade {
-  animation: softFade var(--transition-flow) ease-out both;
-}
-
-.animate-draw {
-  transform-origin: left center;
-  animation: inkDraw var(--transition-stately) var(--ease-draw) both;
 }
 
 .delay-100 {
@@ -49,31 +22,9 @@
 .delay-300 {
   animation-delay: 300ms;
 }
-.delay-400 {
-  animation-delay: 400ms;
-}
-.delay-500 {
-  animation-delay: 500ms;
-}
-.delay-600 {
-  animation-delay: 600ms;
-}
-.delay-700 {
-  animation-delay: 700ms;
-}
-.delay-800 {
-  animation-delay: 800ms;
-}
 
 .shell {
   max-inline-size: 1160px;
-  margin: 0 auto;
-  padding-inline-start: clamp(1.25rem, 4vw, 3.5rem);
-  padding-inline-end: clamp(1.25rem, 4vw, 3.5rem);
-}
-
-.shell-narrow {
-  max-inline-size: 820px;
   margin: 0 auto;
   padding-inline-start: clamp(1.25rem, 4vw, 3.5rem);
   padding-inline-end: clamp(1.25rem, 4vw, 3.5rem);

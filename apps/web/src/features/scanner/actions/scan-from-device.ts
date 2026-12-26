@@ -28,10 +28,8 @@ export const scanFromDevice = async (
       yield* Schema.decodeUnknownEffect(ScanSettingsSchema)(settings);
     const client = yield* ESCLClient;
 
-    // Start the scan job
     const job = yield* client.startScan(decodedScanner, decodedSettings);
 
-    // Retrieve the scanned image
     const imageData = yield* client.getScanResult(job.jobUrl);
 
     return imageData;

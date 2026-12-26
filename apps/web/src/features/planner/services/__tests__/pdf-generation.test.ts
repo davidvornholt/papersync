@@ -1,11 +1,10 @@
 import { describe, expect, it } from 'bun:test';
 import { Effect } from 'effect';
 import { RequestValidationError } from '@/features/planner/errors/pdf-generation';
-import { getWeekStartDate } from '@/shared/planner/week';
+import { getIsoDate, getWeekStartDate } from '@/shared/planner/week';
 import type { WeekId } from '@/shared/types/schemas';
 import {
   formatCompactDateRange,
-  formatDate,
   getDaysOfWeek,
   getSubjectsForDay,
 } from '../../components/planner-document-helpers';
@@ -100,7 +99,9 @@ describe('planner PDF generation request handling', () => {
 it('prints full dates for cropped days, including weeks spanning New Year', () => {
   const start = getWeekStartDate('2026-W01' as WeekId);
   expect(formatCompactDateRange(start)).toBe('2025-12-29 – 2026-01-02');
-  expect(getDaysOfWeek(start).map((day) => formatDate(day.date))).toEqual([
+  expect<ReadonlyArray<string>>(
+    getDaysOfWeek(start).map((day) => getIsoDate(day.date)),
+  ).toEqual([
     '2025-12-29',
     '2025-12-30',
     '2025-12-31',

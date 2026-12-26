@@ -17,7 +17,6 @@
     "./card": "./src/components/card.tsx",
     "./editorial-header": "./src/components/editorial-header.tsx",
     "./theme.css": "./src/theme.css",
-    "./checkbox": "./src/components/checkbox.tsx",
     "./select": "./src/components/select.tsx"
   },
   "dependencies": {

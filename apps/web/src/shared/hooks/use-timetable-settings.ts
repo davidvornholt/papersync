@@ -15,12 +15,6 @@ export const setDaySubjects = (
 export const useTimetableSettings = (
   setSettings: Dispatch<SetStateAction<Settings>>,
 ) => {
-  const updateTimetable = useCallback(
-    (timetable: Array<TimetableDay>): void => {
-      setSettings((prev) => ({ ...prev, timetable }));
-    },
-    [setSettings],
-  );
   const addSubjectToDay = useCallback(
     (day: DayOfWeek, subjectId: string): void => {
       setSettings((prev) => {
@@ -55,5 +49,5 @@ export const useTimetableSettings = (
     },
     [setSettings],
   );
-  return { updateTimetable, addSubjectToDay, removeSubjectFromDay };
+  return { addSubjectToDay, removeSubjectFromDay };
 };

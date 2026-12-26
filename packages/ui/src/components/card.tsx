@@ -39,16 +39,3 @@ export const CardContent = ({
     {children}
   </div>
 );
-
-export const CardFooter = ({
-  children,
-  className = '',
-  ...props
-}: CardSectionProps): ReactElement => (
-  <div
-    className={`border-hairline border-t bg-paper-deep/40 px-5 py-4 sm:px-7 sm:py-5 ${className}`.trim()}
-    {...props}
-  >
-    {children}
-  </div>
-);

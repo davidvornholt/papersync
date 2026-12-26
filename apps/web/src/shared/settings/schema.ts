@@ -28,7 +28,6 @@ export const SchoolSettingsSchema = S.Struct({
   subjects: S.Array(SubjectSchema),
   timetable: S.Array(TimetableDaySchema),
 });
-export type SchoolSettings = S.Schema.Type<typeof SchoolSettingsSchema>;
 export const StoredSchoolSettingsSchema = S.Struct({
   revision: S.NullOr(S.String),
   school: S.NullOr(SchoolSettingsSchema),
@@ -49,7 +48,6 @@ export const SettingsSchema = S.Struct({
 });
 
 export type Settings = S.Schema.Type<typeof SettingsSchema>;
-export type AIProvider = S.Schema.Type<typeof AIProviderSchema>;
 export type Subject = S.Schema.Type<typeof SubjectSchema>;
 export type DayOfWeek = S.Schema.Type<typeof DayOfWeekSchema>;
 export type TimetableDay = S.Schema.Type<typeof TimetableDaySchema>;
