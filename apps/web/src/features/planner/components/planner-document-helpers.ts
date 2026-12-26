@@ -21,12 +21,10 @@ export const getDaysOfWeek = (startDate: Date): ReadonlyArray<DayInfo> =>
     };
   });
 
-export const formatDate = (date: Date): string => getIsoDate(date);
-
 export const formatCompactDateRange = (start: Date): string => {
   const friday = new Date(start);
   friday.setDate(start.getDate() + fridayOffset);
-  return `${formatDate(start)} – ${formatDate(friday)}`;
+  return `${getIsoDate(start)} – ${getIsoDate(friday)}`;
 };
 
 export const getSubjectsForDay = (

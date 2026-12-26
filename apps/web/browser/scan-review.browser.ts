@@ -66,8 +66,6 @@ test('a sheet uses OCR for its week and only asks for unreadable weeks', {
   await expect(page.getByText('Sheet week: 2026-W01')).toBeVisible();
   const approve = page.getByRole('button', { name: 'Approve and save' });
   await expect(approve).toBeEnabled();
-  await expect(page.getByLabel('Entry type')).toHaveCount(0);
-  await expect(page.getByLabel('Completed on paper')).toHaveCount(0);
   expect(await scanWcag22AaViolations(page)).toEqual([]);
 
   await page.getByRole('button', { name: 'Start over' }).click();

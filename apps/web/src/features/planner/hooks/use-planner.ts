@@ -2,7 +2,7 @@
 
 import { Effect, Schema } from 'effect';
 import { useCallback, useRef, useState } from 'react';
-import { getWeekDateRange, getWeekId } from '@/shared/planner/week';
+import { getWeekDateRange } from '@/shared/planner/week';
 import type { Subject, WeekId } from '@/shared/types/schemas';
 import { downloadPlannerPdf } from '../services/generator';
 
@@ -19,7 +19,6 @@ export type PlannerState =
 
 export type UsePlannerReturn = {
   readonly state: PlannerState;
-  readonly weekId: WeekId;
   readonly dateRange: { start: Date; end: Date };
   readonly generate: (
     subjects: ReadonlyArray<Subject>,
@@ -77,8 +76,7 @@ const fetchPdfEffect = (
     });
   });
 
-export const usePlanner = (initialWeekId?: WeekId): UsePlannerReturn => {
-  const weekId = initialWeekId ?? getWeekId();
+export const usePlanner = (weekId: WeekId): UsePlannerReturn => {
   const dateRange = getWeekDateRange(weekId);
 
   const [state, setState] = useState<PlannerState>({ status: 'idle' });
@@ -139,7 +137,6 @@ export const usePlanner = (initialWeekId?: WeekId): UsePlannerReturn => {
 
   return {
     state,
-    weekId,
     dateRange,
     generate,
     download,

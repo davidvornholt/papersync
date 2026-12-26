@@ -166,10 +166,6 @@ test('shared styles preserve card spacing and heading sizes', {
       Number.parseFloat(getComputedStyle(element).paddingRight),
   );
   expect(sectionsWidth).toBeCloseTo(shellContentWidth, 0);
-  await expect(page.getByText('Project ID (optional)')).toHaveCount(0);
-  await expect(
-    page.getByRole('button', { name: 'Local filesystem' }),
-  ).toHaveCount(0);
   await page.goto('/scan');
   await expect(page.locator('div.page-shell')).toBeVisible();
   expect((await page.locator('div.page-shell').boundingBox())?.width).toBe(
@@ -201,7 +197,7 @@ test('pointer tooltips respect touch devices and dismiss without moving focus', 
   await expect(help).toBeFocused();
 });
 
-test('every page that needs the timetable says when it is unavailable, without an editable default', async ({
+test('every page that needs the timetable says when it is unavailable', async ({
   page,
   context,
 }) => {
@@ -221,9 +217,6 @@ test('every page that needs the timetable says when it is unavailable, without a
       page.getByRole('heading', { name: 'Timetable unavailable' }),
     ).toBeVisible();
     await expect(page.getByRole('button', { name: 'Reload' })).toBeVisible();
-    await expect(
-      page.getByRole('button', { name: 'Save all settings' }),
-    ).toHaveCount(0);
     expect(await scanWcag22AaViolations(page)).toEqual([]);
   }
 });

@@ -42,16 +42,10 @@ const sizeClass: Record<ButtonSize, string> = {
   lg: 'btn-lg',
 };
 
-/**
- * Compose the canonical button class string. Useful when the styled element
- * cannot be rendered through `<Button>` directly — for example when Tailwind
- * needs to tag a third-party trigger that already has its own component
- * shape.
- */
 const buttonClassName = (
-  variant: ButtonVariant = 'primary',
-  size: ButtonSize = 'md',
-  extra = '',
+  variant: ButtonVariant,
+  size: ButtonSize,
+  extra: string,
 ): string =>
   [variantClass[variant], sizeClass[size], extra].filter(Boolean).join(' ');
 

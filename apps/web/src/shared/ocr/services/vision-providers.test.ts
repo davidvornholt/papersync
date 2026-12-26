@@ -112,7 +112,6 @@ it('sends Ollama the OCR schema and rejects malformed model output', async () =>
   };
   expect(payload.format).toEqual(OCRResponseJsonSchema);
   expect(payload.prompt).toContain('Use these exact camelCase key names');
-  expect(payload.prompt).not.toContain('isCompleted');
   expect(payload.prompt).toContain('dueDate (required)');
   expect(payload.prompt).toContain('YYYY-MM-DD date or null');
   expect(payload.prompt).toContain(

@@ -5,7 +5,6 @@
 const quickSeconds = 0.15;
 const fastSeconds = 0.25;
 const mediumSeconds = 0.35;
-const slowSeconds = 0.4;
 const verySlowSeconds = 0.5;
 const staggerSeconds = 0.04;
 
@@ -16,8 +15,6 @@ export const duration = {
   fast: fastSeconds,
   /** Panel or toast close. */
   medium: mediumSeconds,
-  /** Panel open, skeleton reveal. */
-  slow: slowSeconds,
   /** Emphasis moments: success, reveals. */
   verySlow: verySlowSeconds,
   /** Per-item stagger offset. */
@@ -55,12 +52,9 @@ export const distance = {
   medium: mediumPixels,
 } as const;
 
-const largeScale = 0.96;
 const smallScale = 0.98;
 
 export const scale = {
-  /** Modal open and close. */
-  large: largeScale,
   /** Tooltip and chip entrances. */
   small: smallScale,
 } as const;

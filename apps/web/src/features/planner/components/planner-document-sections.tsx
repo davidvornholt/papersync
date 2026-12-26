@@ -1,5 +1,6 @@
 import { Text, View } from '@react-pdf/renderer';
-import { formatDate, generateLineKeys } from './planner-document-helpers';
+import { getIsoDate } from '@/shared/planner/week';
+import { generateLineKeys } from './planner-document-helpers';
 import { styles } from './planner-document-styles';
 import type { DayData } from './planner-document-types';
 
@@ -19,7 +20,7 @@ export const DayRow = ({
     <View style={[styles.dayRow, { height }]} wrap={false}>
       <View style={styles.dayHeader}>
         <Text style={styles.dayName}>{day.name}</Text>
-        <Text style={styles.dayDate}>{formatDate(day.date)}</Text>
+        <Text style={styles.dayDate}>{getIsoDate(day.date)}</Text>
       </View>
       {subjects.length > 0 ? (
         subjects.map((subject) => (
