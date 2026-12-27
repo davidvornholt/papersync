@@ -32,11 +32,12 @@ const loadBrowserAI = () =>
 
 const requestSettings = (init: RequestInit) =>
   Effect.tryPromise({
-    try: async () => {
+    try: async (signal) => {
       const response = await fetch('/api/settings', {
         ...init,
         cache: 'no-store',
         redirect: 'error',
+        signal,
       });
       const body: unknown = await response.json();
       if (!response.ok) {
