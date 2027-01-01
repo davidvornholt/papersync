@@ -13,11 +13,11 @@ export const DesktopTopNav = (): React.ReactElement => {
   const pathname = usePathname();
 
   return (
-    <header className="fixed inset-x-0 top-0 z-30 hidden border-hairline border-b bg-paper/80 backdrop-blur-xl md:block">
+    <header className="border-hairline bg-paper/80 fixed inset-x-0 top-0 z-30 hidden border-b backdrop-blur-xl md:block">
       <div className="shell flex h-16 items-center justify-between">
         <Link
           href="/scan"
-          className="serif text-[22px] text-ink tracking-[-0.035em]"
+          className="serif text-ink text-[22px] tracking-[-0.035em]"
           aria-label="PaperSync home"
         >
           Paper<span className="serif-italic ink">Sync</span>
@@ -48,12 +48,12 @@ export const DesktopTopNav = (): React.ReactElement => {
                         layoutId="desktop-nav-indicator"
                         transition={indicator}
                         aria-hidden={true}
-                        className="absolute -bottom-[6px] h-px w-full bg-accent"
+                        className="bg-accent absolute -bottom-[6px] h-px w-full"
                       />
                     ) : (
                       <span
                         aria-hidden={true}
-                        className="absolute -bottom-[6px] h-px w-0 bg-accent opacity-0 transition-all duration-300 group-hover:w-full group-hover:opacity-60"
+                        className="bg-accent absolute -bottom-[6px] h-px w-0 opacity-0 transition-all duration-300 group-hover:w-full group-hover:opacity-60"
                       />
                     )}
                   </Link>
@@ -72,7 +72,7 @@ export const MobileBottomNav = (): React.ReactElement => {
 
   return (
     <nav
-      className="safe-area-bottom fixed inset-x-0 bottom-0 z-40 border-hairline border-t bg-paper/95 backdrop-blur-xl md:hidden"
+      className="safe-area-bottom border-hairline bg-paper/95 fixed inset-x-0 bottom-0 z-40 border-t backdrop-blur-xl md:hidden"
       aria-label="Mobile primary"
     >
       <ul className="flex h-14 items-stretch justify-around px-3">
@@ -97,7 +97,7 @@ export const MobileBottomNav = (): React.ReactElement => {
                     layoutId="mobile-nav-indicator"
                     transition={indicator}
                     aria-hidden={true}
-                    className="absolute top-0 left-1/2 -ml-5 h-px w-10 bg-accent"
+                    className="bg-accent absolute top-0 left-1/2 -ml-5 h-px w-10"
                   />
                 ) : null}
               </Link>

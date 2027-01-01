@@ -1,5 +1,5 @@
 import { scanWcag22AaViolations } from '@davidvornholt/browser-testing/axe';
-import type * as playwright from '@playwright/test';
+import type { Page } from '@playwright/test';
 import { expect, type FakeOllama, test } from './fixtures';
 import {
   createPlannerImage,
@@ -27,7 +27,7 @@ const readSheet = (ollama: FakeOllama) =>
 const addedPhotoMessage = 'You added photos after this analysis.';
 
 // Reads how many photos the browser keeps for the next visit.
-const storedPhotoCount = (page: playwright.Page) =>
+const storedPhotoCount = (page: Page) =>
   page.evaluate(
     () =>
       new Promise<number>((resolve, reject) => {
@@ -89,7 +89,7 @@ test('a second tab cannot overwrite photos the first tab added', async ({
 
 const blobUrlPattern = /^blob:/u;
 
-const pasteImage = (page: playwright.Page, image: string, selector = 'body') =>
+const pasteImage = (page: Page, image: string, selector = 'body') =>
   page.evaluate(
     async ({ data, targetSelector }) => {
       const blob = await (await fetch(data)).blob();
@@ -200,7 +200,7 @@ test('a pasted image becomes a page, and pasting respects editing, analysis, and
   expect(await scanWcag22AaViolations(page)).toEqual([]);
 });
 
-const storedJobId = (page: playwright.Page) =>
+const storedJobId = (page: Page) =>
   page.evaluate(
     () =>
       new Promise<unknown>((resolve) => {

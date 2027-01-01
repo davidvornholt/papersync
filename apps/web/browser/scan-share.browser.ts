@@ -1,5 +1,5 @@
 import { scanWcag22AaViolations } from '@davidvornholt/browser-testing/axe';
-import type * as playwright from '@playwright/test';
+import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures';
 import {
   pickPhotos,
@@ -51,10 +51,7 @@ test('a share that reaches the server asks for the photos again', async ({
 
 // Headless Chromium denies notifications even when granted, so these tests
 // stand in for the browser's permission and system notification.
-const stubNotifications = (
-  page: playwright.Page,
-  permission: NotificationPermission,
-) =>
+const stubNotifications = (page: Page, permission: NotificationPermission) =>
   page.addInitScript((initial) => {
     let current = initial;
     const shown: Array<{ title: string; body?: string }> = [];
@@ -70,14 +67,14 @@ const stubNotifications = (
     };
   }, permission);
 
-const shownNotifications = (page: playwright.Page) =>
+const shownNotifications = (page: Page) =>
   page.evaluate(
     () =>
       (globalThis as unknown as { shownNotifications: Array<unknown> })
         .shownNotifications,
   );
 
-const startAnalysis = async (page: playwright.Page) => {
+const startAnalysis = async (page: Page) => {
   await pickPhotos(page, ['sheet.png']);
   await page
     .getByRole('button', { name: 'Analyze photo', exact: true })

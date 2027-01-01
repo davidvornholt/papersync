@@ -21,9 +21,9 @@ export const EditableEntryItem = ({
     layout={true}
     variants={listItem}
     {...presence}
-    className="space-y-3 border border-hairline bg-paper p-4"
+    className="border-hairline bg-paper space-y-3 border p-4"
   >
-    <legend className="px-1 text-graphite text-sm">
+    <legend className="text-graphite px-1 text-sm">
       {entry.subject || 'Homework'}
     </legend>
     <div className="grid grid-cols-2 gap-3">
@@ -33,7 +33,7 @@ export const EditableEntryItem = ({
           id={`${entry.id}-day`}
           value={entry.day}
           onChange={(event) => onUpdate(entry.id, { day: event.target.value })}
-          className="mt-1 w-full border border-hairline bg-paper p-2"
+          className="border-hairline bg-paper mt-1 w-full border p-2"
         >
           {SCAN_DAY_OPTIONS.map((day) => (
             <option key={day} value={day}>
@@ -49,7 +49,7 @@ export const EditableEntryItem = ({
           onChange={(event) =>
             onUpdate(entry.id, { subject: event.target.value })
           }
-          className="mt-1 w-full border border-hairline bg-paper p-2"
+          className="border-hairline bg-paper mt-1 w-full border p-2"
         />
       </label>
     </div>
@@ -61,7 +61,7 @@ export const EditableEntryItem = ({
           onUpdate(entry.id, { content: event.target.value })
         }
         rows={2}
-        className="mt-1 w-full border border-hairline bg-paper p-2"
+        className="border-hairline bg-paper mt-1 w-full border p-2"
       />
     </label>
     <label className="block text-sm">
@@ -72,7 +72,7 @@ export const EditableEntryItem = ({
         onChange={(event) =>
           onUpdate(entry.id, { dueDate: event.target.value || undefined })
         }
-        className="mt-1 block w-full border border-hairline bg-paper p-2"
+        className="border-hairline bg-paper mt-1 block w-full border p-2"
       />
     </label>
     <div className="flex justify-end text-sm">

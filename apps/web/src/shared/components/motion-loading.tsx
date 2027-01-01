@@ -18,7 +18,7 @@ export const Spinner = ({
   className = '',
 }: SpinnerProps): React.ReactElement => (
   <motion.div
-    className={`rounded-full border-accent border-t-transparent ${spinnerSizes[size]} ${className}`}
+    className={`border-accent rounded-full border-t-transparent ${spinnerSizes[size]} ${className}`}
     animate={{ rotate: 360 }}
     transition={{
       duration: 0.8,

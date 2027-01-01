@@ -1,4 +1,3 @@
-// biome-ignore lint/correctness/noUnresolvedImports: Biome cannot resolve this conditional CommonJS export; TypeScript and the production build verify it.
 import { Suspense } from 'react';
 import { signIn } from '@/shared/auth/login-action';
 
@@ -11,12 +10,12 @@ const LoginForm = async ({ searchParams }: LoginPageProps) => {
     <div className="shell page-shell max-w-xl">
       <p className="mono-tag">PaperSync</p>
       <h1 className="mt-4 text-4xl">Your homework, ready for home.</h1>
-      <p className="my-6 text-ink-soft">
+      <p className="text-ink-soft my-6">
         Sign in to scan your paper planner and send approved homework to Super
         Productivity. This instance is private.
       </p>
       {error ? (
-        <p role="alert" className="mb-4 border border-hairline p-3">
+        <p role="alert" className="border-hairline mb-4 border p-3">
           Sign-in was unsuccessful. Use the GitHub account allowed for this
           PaperSync instance, then try again.
         </p>

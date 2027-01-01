@@ -1,4 +1,3 @@
-// biome-ignore lint/correctness/noUnresolvedImports: Biome cannot resolve this conditional CommonJS export; TypeScript and the production build verify it.
 import { Document, Font, Page, View } from '@react-pdf/renderer';
 import { FONT_SOURCES } from './planner-document-constants';
 import {

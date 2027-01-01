@@ -1,5 +1,5 @@
 import { readFile } from 'node:fs/promises';
-import type * as playwright from '@playwright/test';
+import type { BrowserContext, Page } from '@playwright/test';
 import { expect } from '@playwright/test';
 import { strFromU8, unzipSync } from 'fflate';
 import { pluginOrigin } from './addresses';
@@ -24,9 +24,7 @@ export type ImportedTask = {
 };
 
 /** Downloads the plugin ZIP from Settings, as a student installs it. */
-export const downloadPlugin = async (
-  page: playwright.Page,
-): Promise<PluginArchive> => {
+export const downloadPlugin = async (page: Page): Promise<PluginArchive> => {
   await page.goto('/settings');
   const downloading = page.waitForEvent('download');
   await page
@@ -54,7 +52,6 @@ type Dialog = {
 };
 
 type Host = Window & {
-  // biome-ignore lint/style/useNamingConvention: Super Productivity exposes this exact global name.
   PluginAPI: unknown;
   plugin: { readonly onUnload: () => void };
   imported: Array<ImportedTask>;
@@ -71,7 +68,7 @@ const hostPage = `<!doctype html><html lang="en"><head><meta name="viewport" con
 </style></head><body><main><h1>Homework</h1></main><p role="status"></p></body></html>`;
 
 /** The parts of Super Productivity's window the plugin draws into. */
-const installWindow = (page: playwright.Page) =>
+const installWindow = (page: Page) =>
   page.evaluate(() => {
     const host = globalThis as unknown as Host;
     const status = document.querySelector('[role=status]');
@@ -125,7 +122,7 @@ const installWindow = (page: playwright.Page) =>
 
 /** The plugin API, with the user's projects and tags and the plugin's grant. */
 const installPluginApi = (
-  page: playwright.Page,
+  page: Page,
   tags: ReadonlyArray<Tag>,
   manifest: PluginArchive['manifest'],
 ) =>
@@ -163,12 +160,10 @@ const installPluginApi = (
           },
         ) => {
           const target = new URL(url);
-          if (
-            !(
-              grant.permissions.includes('http') &&
-              grant.allowedHosts.includes(target.hostname)
-            )
-          ) {
+          if (!(
+            grant.permissions.includes('http') &&
+            grant.allowedHosts.includes(target.hostname)
+          )) {
             throw new Error(`The manifest does not allow requests to ${url}.`);
           }
           const response = await fetch(
@@ -210,7 +205,7 @@ const installPluginApi = (
  * acknowledgements are PaperSync's own.
  */
 export const openSuperProductivity = async (
-  context: playwright.BrowserContext,
+  context: BrowserContext,
   plugin: PluginArchive,
   tags: ReadonlyArray<Tag>,
 ) => {

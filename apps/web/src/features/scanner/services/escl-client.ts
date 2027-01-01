@@ -6,8 +6,11 @@ import {
   ESCLError,
 } from '@/features/scanner/errors/escl-types';
 import type { DiscoveredScanner } from '@/features/scanner/services/scanner-discovery-types';
-import type { ESCLClient } from './escl-types';
-import { ESCLClient as ESCLClientTag, type ScanSettings } from './escl-types';
+import {
+  type ESCLClient,
+  ESCLClient as ESCLClientTag,
+  type ScanSettings,
+} from './escl-types';
 import { getScannerResourceBaseUrl, resolveScannerLocation } from './escl-url';
 import { createScanRequestXml, parseCapabilitiesXml } from './escl-xml';
 
@@ -95,7 +98,7 @@ const getCapabilities = (scanner: DiscoveredScanner) =>
           response.statusCode < successStatus ||
           response.statusCode >= redirectStatus
         ) {
-          return Promise.reject(new Error(`HTTP ${response.statusCode}`));
+          throw new Error(`HTTP ${response.statusCode}`);
         }
         return parseCapabilitiesXml(response.body.toString('utf8'));
       });
@@ -176,10 +179,8 @@ const createESCLClient = (): ESCLClient => ({
               response.statusCode < successStatus ||
               response.statusCode >= redirectStatus
             ) {
-              return Promise.reject(
-                new Error(
-                  `Failed to get scan result: HTTP ${response.statusCode}`,
-                ),
+              throw new Error(
+                `Failed to get scan result: HTTP ${response.statusCode}`,
               );
             }
 
@@ -195,5 +196,7 @@ const createESCLClient = (): ESCLClient => ({
     }),
 });
 
-export const ESCLClientLayer: Layer.Layer<ESCLClient, never, never> =
-  Layer.succeed(ESCLClientTag, createESCLClient());
+export const ESCLClientLayer: Layer.Layer<ESCLClient> = Layer.succeed(
+  ESCLClientTag,
+  createESCLClient(),
+);

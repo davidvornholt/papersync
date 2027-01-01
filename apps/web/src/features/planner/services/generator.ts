@@ -4,7 +4,7 @@ import type { WeekId } from '@/shared/types/schemas';
 export const downloadPlannerPdf = (
   blob: Blob,
   weekId: WeekId,
-): Effect.Effect<void, never> =>
+): Effect.Effect<void> =>
   Effect.sync(() => {
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');

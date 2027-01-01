@@ -1,5 +1,4 @@
 import { afterAll, afterEach, beforeEach, expect, it, spyOn } from 'bun:test';
-// biome-ignore lint/correctness/noNodejsModules: This server configuration test isolates its runtime environment.
 import process from 'node:process';
 import { Cause, Effect, Schema } from 'effect';
 import { WeekId } from '@/shared/types/schemas';
@@ -76,11 +75,8 @@ const claudeMessage = ({
     role: 'assistant',
     model,
     content,
-    // biome-ignore lint/style/useNamingConvention: Claude API field name.
     stop_reason: stopReason,
-    // biome-ignore lint/style/useNamingConvention: Claude API field name.
     stop_sequence: null,
-    // biome-ignore lint/style/useNamingConvention: Claude API field name.
     usage: { input_tokens: 10, output_tokens: 10 },
   });
 const apiError = (status: number, type: string, message = 'Fixture error.') =>
@@ -146,7 +142,6 @@ it('sends the scan to Sonnet 5.6 on the Claude API with structured output and fa
     model: string;
     fallbacks: unknown;
     thinking: { type: string };
-    // biome-ignore lint/style/useNamingConvention: Claude API field name.
     output_config: {
       effort: string;
       format: { type: string; schema: Record<string, unknown> };
@@ -156,7 +151,6 @@ it('sends the scan to Sonnet 5.6 on the Claude API with structured output and fa
       role: string;
       content: Array<{
         type: string;
-        // biome-ignore lint/style/useNamingConvention: Claude API field name.
         source: { type: string; media_type: string; data: string };
       }>;
     }>;
@@ -182,12 +176,10 @@ it('sends the scan to Sonnet 5.6 on the Claude API with structured output and fa
   expect(payload.messages[0]?.content).toEqual([
     {
       type: 'image',
-      // biome-ignore lint/style/useNamingConvention: Claude API field name.
       source: { type: 'base64', media_type: 'image/png', data: 'aW1hZ2U=' },
     },
     {
       type: 'image',
-      // biome-ignore lint/style/useNamingConvention: Claude API field name.
       source: { type: 'base64', media_type: 'image/jpeg', data: 'c2Vjb25k' },
     },
   ]);

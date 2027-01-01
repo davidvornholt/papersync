@@ -30,7 +30,7 @@ export const SettingsSuperProductivityPanel = () => {
             cause,
           }),
       }).pipe(
-        Effect.catch((cause) => Effect.sync(() => setError(cause.message))),
+        Effect.catch((error) => Effect.sync(() => setError(error.message))),
         Effect.ensuring(Effect.sync(() => setIsBusy(false))),
       ),
     );
@@ -46,7 +46,7 @@ export const SettingsSuperProductivityPanel = () => {
           }),
       }).pipe(
         Effect.tap((value) => Effect.sync(() => setStatus(value))),
-        Effect.catch((cause) => Effect.sync(() => setError(cause.message))),
+        Effect.catch((error) => Effect.sync(() => setError(error.message))),
       ),
     );
     return () => {
@@ -60,8 +60,8 @@ export const SettingsSuperProductivityPanel = () => {
         connection key into its settings. Approved tasks wait here until the
         plugin imports them.
       </p>
-      <details className="border border-hairline bg-paper p-4">
-        <summary className="cursor-pointer font-medium text-sm">
+      <details className="border-hairline bg-paper border p-4">
+        <summary className="cursor-pointer text-sm font-medium">
           <CircleHelp
             size={16}
             aria-hidden={true}
@@ -69,7 +69,7 @@ export const SettingsSuperProductivityPanel = () => {
           />
           How the plugin works
         </summary>
-        <div className="mt-3 space-y-3 text-graphite text-sm">
+        <div className="text-graphite mt-3 space-y-3 text-sm">
           <p>
             Scan your paper at home, review the homework, and approve it.
             Approved homework waits in PaperSync until you import it in Super
@@ -151,7 +151,7 @@ export const SettingsSuperProductivityPanel = () => {
             <input
               readOnly={true}
               value={token}
-              className="mt-1 w-full border border-hairline bg-paper p-2"
+              className="border-hairline bg-paper mt-1 w-full border p-2"
               onFocus={(event) => event.target.select()}
             />
           </label>

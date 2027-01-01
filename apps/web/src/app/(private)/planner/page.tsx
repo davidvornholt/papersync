@@ -1,4 +1,3 @@
-// biome-ignore lint/correctness/noUnresolvedImports: Biome cannot resolve this conditional CommonJS export; TypeScript and the production build verify it.
 import { Suspense } from 'react';
 import { PlannerScreen } from '@/features/planner/screens/planner-screen';
 

@@ -30,10 +30,10 @@ export const ScheduleOverviewCard = ({
       <CardHeader>
         <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2">
           <div className="min-w-0">
-            <h2 className="serif text-[20px] text-ink tracking-[-0.022em]">
+            <h2 className="serif text-ink text-[20px] tracking-[-0.022em]">
               Week schedule
             </h2>
-            <p className="mt-0.5 text-[13px] text-graphite">
+            <p className="text-graphite mt-0.5 text-[13px]">
               {exceptionsCount > 0
                 ? `${exceptionsCount} exception${exceptionsCount === 1 ? '' : 's'} for this week`
                 : 'Review and add exceptions if needed'}
@@ -54,8 +54,8 @@ export const ScheduleOverviewCard = ({
             onEditException={onEditException}
           />
         ) : (
-          <div className="border border-hairline-strong border-dashed px-4 py-8 text-center text-graphite">
-            <p className="serif text-[16px] text-ink">
+          <div className="border-hairline-strong text-graphite border border-dashed px-4 py-8 text-center">
+            <p className="serif text-ink text-[16px]">
               No timetable configured
             </p>
             <p className="mt-1 text-[13px]">

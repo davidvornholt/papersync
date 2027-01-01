@@ -34,10 +34,10 @@ export const SuccessCheck = ({
       ease: ease.smoothOut,
       y: { duration: duration.verySlow, ease: ease.bounce },
     }}
-    className={`flex items-center justify-center rounded-full bg-accent-soft ${className}`}
+    className={`bg-accent-soft flex items-center justify-center rounded-full ${className}`}
   >
     <svg
-      className="size-1/2 text-accent"
+      className="text-accent size-1/2"
       fill="none"
       viewBox="0 0 24 24"
       stroke="currentColor"

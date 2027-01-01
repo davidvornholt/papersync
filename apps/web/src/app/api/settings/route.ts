@@ -3,8 +3,8 @@ import { Config, Effect } from 'effect';
 import { requireSession } from '@/shared/auth/session';
 import {
   loadSchoolSettings,
-  SchoolSettingsError,
   saveSchoolSettings,
+  SchoolSettingsError,
 } from '@/shared/settings/repository';
 
 export const GET = async (): Promise<Response> => {

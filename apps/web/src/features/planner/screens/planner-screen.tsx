@@ -66,16 +66,16 @@ export const PlannerScreen = (): React.ReactElement => {
             <dl className="space-y-5">
               <div>
                 <dt className="mono-tag">This week</dt>
-                <dd className="serif mt-1 text-[20px] text-ink">
+                <dd className="serif text-ink mt-1 text-[20px]">
                   {currentWeekId}
                 </dd>
-                <dd className="mono mt-1 text-[12px] text-graphite">
+                <dd className="mono text-graphite mt-1 text-[12px]">
                   {dateRangeStr}
                 </dd>
               </div>
               <div>
                 <dt className="mono-tag">Output</dt>
-                <dd className="serif-italic mt-1 text-[16px] text-ink-soft">
+                <dd className="serif-italic text-ink-soft mt-1 text-[16px]">
                   A4 PDF, anchored.
                 </dd>
               </div>
@@ -121,7 +121,7 @@ export const PlannerScreen = (): React.ReactElement => {
 
           <motion.div
             variants={rise}
-            className="lg:col-span-7 lg:border-hairline lg:border-l lg:pl-12"
+            className="lg:border-hairline lg:col-span-7 lg:border-l lg:pl-12"
           >
             <p className="section-number">02 — Proof</p>
             <h2 className="mt-3 text-[24px] sm:text-[28px]">

@@ -89,28 +89,28 @@ export const WeekSelectionModal = ({
               <button
                 type="button"
                 onClick={() => setSelectedWeekId(week.weekId)}
-                className={`relative w-full cursor-pointer touch-manipulation border-hairline border-b p-4 text-left transition-colors duration-200 ${
+                className={`border-hairline relative w-full cursor-pointer touch-manipulation border-b p-4 text-left transition-colors duration-200 ${
                   isSelected
                     ? 'bg-paper-deep'
-                    : 'bg-transparent hover:bg-paper-deep/50 focus-visible:bg-paper-deep/50'
+                    : 'hover:bg-paper-deep/50 focus-visible:bg-paper-deep/50 bg-transparent'
                 }`}
               >
                 {isSelected ? (
                   <span
                     aria-hidden={true}
-                    className="absolute inset-y-0 left-0 w-[2px] bg-accent"
+                    className="bg-accent absolute inset-y-0 left-0 w-[2px]"
                   />
                 ) : null}
                 <div className="flex items-center justify-between gap-3">
                   <div className="min-w-0 flex-1">
-                    <p className="serif text-[16px] text-ink leading-tight tracking-[-0.018em]">
+                    <p className="serif text-ink text-[16px] leading-tight tracking-[-0.018em]">
                       {week.label}
                     </p>
-                    <p className="mt-0.5 text-[13px] text-graphite">
+                    <p className="text-graphite mt-0.5 text-[13px]">
                       {week.dateRange}
                     </p>
                   </div>
-                  <span className="mono shrink-0 text-[11px] text-graphite tracking-[0.06em]">
+                  <span className="mono text-graphite shrink-0 text-[11px] tracking-[0.06em]">
                     {week.weekId}
                   </span>
                 </div>

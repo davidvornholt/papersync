@@ -98,7 +98,7 @@ export const AddSubjectModal = ({
           }`}
         />
         {showError ? (
-          <p className="mt-2 text-[13px] text-accent">
+          <p className="text-accent mt-2 text-[13px]">
             A subject named “{name.trim()}” already exists
           </p>
         ) : null}

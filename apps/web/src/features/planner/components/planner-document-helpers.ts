@@ -128,15 +128,13 @@ export const calculateSheetLayout = (
     pages: pageDays.map((page, pageIndex) => {
       const { cellBudget: cellHeight } = metrics[pageIndex];
       const linesPerSubject = linesFor(cellHeight, lineHeight);
-      return page.map(
-        (item): DayData => ({
-          day: item.day,
-          subjects: item.subjects,
-          height: dayOverhead + cellCount(item.subjects) * cellHeight,
-          cellHeight,
-          linesPerSubject,
-        }),
-      );
+      return page.map((item): DayData => ({
+        day: item.day,
+        subjects: item.subjects,
+        height: dayOverhead + cellCount(item.subjects) * cellHeight,
+        cellHeight,
+        linesPerSubject,
+      }));
     }),
   };
 };

@@ -5,8 +5,8 @@ import { useState } from 'react';
 import { SubjectPicker } from '@/shared/components/subject-picker';
 import { indicator } from '@/shared/motion/presets';
 import {
-  DAYS_OF_WEEK,
   type DayOfWeek,
+  DAYS_OF_WEEK,
   type Subject,
   type TimetableDay,
 } from '@/shared/settings/schema';
@@ -71,7 +71,7 @@ export const TimetableConfigPanel = ({
               role="tab"
               aria-selected={isActive}
               onClick={() => setActiveDay(day)}
-              className={`mono relative flex flex-1 cursor-pointer touch-manipulation items-baseline justify-center gap-2 px-3 py-2 text-[11px] uppercase tracking-[0.18em] transition-colors duration-200 md:flex-none md:justify-start md:text-left ${
+              className={`mono relative flex flex-1 cursor-pointer touch-manipulation items-baseline justify-center gap-2 px-3 py-2 text-[11px] tracking-[0.18em] uppercase transition-colors duration-200 md:flex-none md:justify-start md:text-left ${
                 isActive
                   ? 'text-ink'
                   : 'text-graphite hover:text-ink focus-visible:text-ink'
@@ -82,12 +82,12 @@ export const TimetableConfigPanel = ({
                   layoutId="timetable-day-indicator"
                   transition={indicator}
                   aria-hidden={true}
-                  className="absolute inset-x-2 bottom-0 h-[2px] bg-accent md:inset-y-0 md:left-0 md:h-auto md:w-[2px]"
+                  className="bg-accent absolute inset-x-2 bottom-0 h-[2px] md:inset-y-0 md:left-0 md:h-auto md:w-[2px]"
                 />
               ) : null}
               {DAY_SHORT_LABELS[day]}
               {count > 0 ? (
-                <span aria-hidden={true} className="text-[10px] text-graphite">
+                <span aria-hidden={true} className="text-graphite text-[10px]">
                   {count}
                 </span>
               ) : null}
@@ -97,11 +97,11 @@ export const TimetableConfigPanel = ({
       </div>
 
       <div className="min-w-0 flex-1">
-        <h4 className="serif mb-3 text-[18px] text-ink tracking-[-0.022em]">
+        <h4 className="serif text-ink mb-3 text-[18px] tracking-[-0.022em]">
           {DAY_LABELS[activeDay]}
         </h4>
         {subjects.length === 0 ? (
-          <div className="border border-hairline-strong border-dashed py-6 text-center text-graphite">
+          <div className="border-hairline-strong text-graphite border border-dashed py-6 text-center">
             <p className="serif-italic text-[14px]">
               Add a subject first, then place it on a day.
             </p>

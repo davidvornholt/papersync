@@ -1,4 +1,3 @@
-// biome-ignore lint/correctness/noUnresolvedImports: Biome cannot resolve this conditional CommonJS export; TypeScript and the production build verify it.
 import { pdf } from '@react-pdf/renderer';
 import { Effect } from 'effect';
 import {
@@ -69,8 +68,8 @@ export const generatePlannerPdfBufferEffect = (
     const document = PlannerDocument({
       weekId,
       dateRange,
-      subjects: validatedBody.subjects as Array<Subject>,
-      timetable: validatedBody.timetable as Array<TimetableDay>,
+      subjects: validatedBody.subjects,
+      timetable: validatedBody.timetable,
     });
 
     const pdfBlob = yield* Effect.tryPromise({

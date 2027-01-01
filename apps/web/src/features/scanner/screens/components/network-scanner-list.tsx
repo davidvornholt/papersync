@@ -19,22 +19,22 @@ export const NetworkScannerList = ({
           key={scanner.id}
           type="button"
           onClick={() => onSelect(scanner)}
-          className={`relative w-full cursor-pointer touch-manipulation border-hairline border-b px-4 py-3 text-left transition-colors duration-200 last:border-b-0 ${
+          className={`border-hairline relative w-full cursor-pointer touch-manipulation border-b px-4 py-3 text-left transition-colors duration-200 last:border-b-0 ${
             isSelected
               ? 'bg-paper-deep'
-              : 'bg-transparent hover:bg-paper-deep/50 focus-visible:bg-paper-deep/50'
+              : 'hover:bg-paper-deep/50 focus-visible:bg-paper-deep/50 bg-transparent'
           }`}
         >
           {isSelected ? (
             <span
               aria-hidden={true}
-              className="absolute inset-y-0 left-0 w-[2px] bg-accent"
+              className="bg-accent absolute inset-y-0 left-0 w-[2px]"
             />
           ) : null}
-          <p className="serif text-[16px] text-ink leading-tight">
+          <p className="serif text-ink text-[16px] leading-tight">
             {scanner.name}
           </p>
-          <p className="mono mt-1 text-[11px] text-graphite">
+          <p className="mono text-graphite mt-1 text-[11px]">
             {scanner.host}:{scanner.port}
           </p>
         </button>

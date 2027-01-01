@@ -4,16 +4,12 @@ import { appDescription, appThemeColor } from '@/shared/pwa/app-identity';
 const manifest = (): MetadataRoute.Manifest => ({
   id: '/',
   name: 'PaperSync',
-  // biome-ignore lint/style/useNamingConvention: Web app manifest member name.
   short_name: 'PaperSync',
   description: appDescription,
-  // biome-ignore lint/style/useNamingConvention: Web app manifest member name.
   start_url: '/scan',
   scope: '/',
   display: 'standalone',
-  // biome-ignore lint/style/useNamingConvention: Web app manifest member name.
   background_color: appThemeColor,
-  // biome-ignore lint/style/useNamingConvention: Web app manifest member name.
   theme_color: appThemeColor,
   categories: ['education', 'productivity'],
   icons: [
@@ -26,7 +22,6 @@ const manifest = (): MetadataRoute.Manifest => ({
       purpose: 'maskable',
     },
   ],
-  // biome-ignore lint/style/useNamingConvention: Web app manifest member name.
   share_target: {
     action: '/share-target',
     method: 'POST',

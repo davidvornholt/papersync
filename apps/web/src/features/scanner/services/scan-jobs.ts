@@ -95,9 +95,10 @@ export const startScanJob = <E extends { readonly message: string }, R>(
     yield* makeRoomForJob;
     const outcome = yield* Deferred.make<FinishedScanJob>();
     const fiber = yield* analysis.pipe(
-      Effect.map(
-        (result): FinishedScanJob => ({ status: 'complete', analysis: result }),
-      ),
+      Effect.map((result): FinishedScanJob => ({
+        status: 'complete',
+        analysis: result,
+      })),
       Effect.catch((error) =>
         Effect.logWarning('Scan analysis failed').pipe(
           Effect.annotateLogs(
@@ -144,10 +145,9 @@ export const getScanJob = (id: string, waitFor: Duration.Input) =>
     const finished = yield* Deferred.await(job.outcome).pipe(
       Effect.timeoutOption(waitFor),
     );
-    return Option.getOrElse(
-      finished,
-      (): ScanJobState => ({ status: 'processing' }),
-    );
+    return Option.getOrElse(finished, (): ScanJobState => ({
+      status: 'processing',
+    }));
   });
 
 export const cancelScanJob = (id: string) => removeJob(id);

@@ -54,7 +54,7 @@ const startOllama = async (): Promise<{
     request.on('data', (chunk) => {
       body += chunk;
     });
-    request.on('end', async () => {
+    const answerRequest = async () => {
       requests.push(JSON.parse(body));
       const answer = reading;
       await held;
@@ -65,7 +65,8 @@ const startOllama = async (): Promise<{
             typeof answer === 'string' ? answer : JSON.stringify(answer),
         }),
       );
-    });
+    };
+    request.on('end', () => void answerRequest());
   });
   await new Promise<void>((resolve, reject) => {
     server.once('error', reject);
@@ -140,7 +141,6 @@ export const test = base.extend<
     await use(context);
   },
   ollamaServer: [
-    // biome-ignore lint/correctness/noEmptyPattern: Playwright reads a fixture's dependencies from its destructured first parameter, and this one has none.
     async ({}, use) => {
       const { server, ollama } = await startOllama();
       await use(ollama);
@@ -166,5 +166,4 @@ export const test = base.extend<
   },
 });
 
-// biome-ignore lint/performance/noBarrelFile: The journeys import `expect` next to the extended `test`, as from Playwright itself.
 export { expect } from '@playwright/test';

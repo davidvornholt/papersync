@@ -57,12 +57,12 @@ export const ScanPageList = ({
     <>
       <ul aria-label="Photos of the sheet" className="grid grid-cols-2 gap-3">
         {pages.map((page, index) => (
-          <li key={page.id} className="relative border border-hairline">
+          <li key={page.id} className="border-hairline relative border">
             <button
               type="button"
               onClick={() => setViewedId(page.id)}
               aria-label={`View page ${index + 1}`}
-              className="block w-full cursor-zoom-in bg-paper-deep"
+              className="bg-paper-deep block w-full cursor-zoom-in"
             >
               <PageImage
                 page={page}
@@ -72,7 +72,7 @@ export const ScanPageList = ({
                 className="aspect-[3/4] h-auto w-full object-contain"
               />
             </button>
-            <div className="absolute top-1 right-1 bg-paper/90">
+            <div className="bg-paper/90 absolute top-1 right-1">
               <IconButton
                 label={`Remove page ${index + 1}`}
                 onClick={() => onRemove(page.id)}

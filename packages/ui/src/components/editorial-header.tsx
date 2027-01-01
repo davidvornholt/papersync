@@ -21,7 +21,7 @@ export const EditorialHeader = ({
       <div className="md:col-span-8">
         <p className="editorial-eyebrow animate-rise">{`${index} — ${section}`}</p>
 
-        <h1 className="mt-4 animate-rise text-[34px] leading-[1] delay-100 sm:mt-6 sm:text-[48px] md:text-[64px] md:leading-[0.98]">
+        <h1 className="animate-rise mt-4 text-[34px] leading-[1] delay-100 sm:mt-6 sm:text-[48px] md:text-[64px] md:leading-[0.98]">
           {title}
           {italicSuffix ? (
             <>
@@ -32,7 +32,7 @@ export const EditorialHeader = ({
         </h1>
 
         {description ? (
-          <p className="measure mt-4 animate-rise text-[15px] text-ink-soft delay-200 sm:mt-5 sm:text-[16.5px]">
+          <p className="measure animate-rise text-ink-soft mt-4 text-[15px] delay-200 sm:mt-5 sm:text-[16.5px]">
             {description}
           </p>
         ) : null}

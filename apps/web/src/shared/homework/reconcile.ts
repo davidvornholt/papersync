@@ -82,13 +82,11 @@ const withReadingIds = (entries: OCRResponse['entries']) =>
   Effect.forEach(entries, (entry) =>
     entry.readingId === undefined
       ? getReadingId(entry.day, entry.subject, entry.content).pipe(
-          Effect.map(
-            (readingId): ReadEntry => ({
-              ...entry,
-              readingId,
-              readDueDate: entry.dueDate ?? null,
-            }),
-          ),
+          Effect.map((readingId): ReadEntry => ({
+            ...entry,
+            readingId,
+            readDueDate: entry.dueDate ?? null,
+          })),
         )
       : Effect.succeed({ ...entry, readingId: entry.readingId }),
   );
@@ -117,14 +115,12 @@ export const reconcileHomework = (data: OCRResponse) =>
       decoded,
       ({ payload, readingId, readDueDate }) =>
         getHomeworkId(week, payload.day, payload.subject, payload.content).pipe(
-          Effect.map(
-            (wordingId): SavedRow => ({
-              payload,
-              wordingId,
-              readingId,
-              readDueDate: readingId === null ? undefined : readDueDate,
-            }),
-          ),
+          Effect.map((wordingId): SavedRow => ({
+            payload,
+            wordingId,
+            readingId,
+            readDueDate: readingId === null ? undefined : readDueDate,
+          })),
         ),
     );
     const saved: SavedHomework = {

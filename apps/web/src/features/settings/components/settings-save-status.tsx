@@ -29,20 +29,20 @@ export const SettingsSaveStatus = ({
       role="status"
       aria-label="Save status"
       aria-live="polite"
-      className="sticky bottom-0 z-10 mt-10 flex min-h-14 flex-wrap items-center justify-between gap-x-4 gap-y-1 border-hairline border-t bg-paper/90 py-2 backdrop-blur-sm"
+      className="border-hairline bg-paper/90 sticky bottom-0 z-10 mt-10 flex min-h-14 flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t py-2 backdrop-blur-sm"
     >
-      <p className="text-[13px] text-graphite">
+      <p className="text-graphite text-[13px]">
         Subjects and timetable sync across your browsers. AI settings stay in
         this browser.
       </p>
-      <div className="mono flex min-w-32 shrink-0 items-center justify-end gap-2 text-[11px] uppercase tracking-[0.18em]">
+      <div className="mono flex min-w-32 shrink-0 items-center justify-end gap-2 text-[11px] tracking-[0.18em] uppercase">
         <AnimatePresence key={shownCount} mode="wait" initial={false}>
           {status.kind === 'saving' ? (
             <motion.span
               key="saving"
               variants={textSwap}
               {...presence}
-              className="flex items-center gap-2 text-graphite"
+              className="text-graphite flex items-center gap-2"
             >
               <Spinner size="sm" />
               Saving
@@ -53,7 +53,7 @@ export const SettingsSaveStatus = ({
               key="saved"
               variants={textSwap}
               {...presence}
-              className="flex items-center gap-2 text-positive"
+              className="text-positive flex items-center gap-2"
             >
               <Check size={14} aria-hidden={true} />
               Saved
@@ -64,13 +64,13 @@ export const SettingsSaveStatus = ({
               key="error"
               variants={textSwap}
               {...presence}
-              className="flex items-center gap-3 text-accent normal-case tracking-normal"
+              className="text-accent flex items-center gap-3 tracking-normal normal-case"
             >
               <span className="text-[13px]">{status.message}</span>
               <button
                 type="button"
                 onClick={onRetry}
-                className="mono min-h-10 cursor-pointer text-[11px] text-ink uppercase tracking-[0.18em] underline underline-offset-4"
+                className="mono text-ink min-h-10 cursor-pointer text-[11px] tracking-[0.18em] uppercase underline underline-offset-4"
               >
                 Retry
               </button>

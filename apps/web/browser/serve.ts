@@ -1,7 +1,7 @@
 import { spawn } from 'node:child_process';
 import process from 'node:process';
 import { serveOnFreshDatabase } from '@davidvornholt/browser-testing/fresh-database';
-import { type ServerMode, serverEnvironment, serverOrigin } from './addresses';
+import { serverEnvironment, type ServerMode, serverOrigin } from './addresses';
 
 const modes: ReadonlyArray<ServerMode> = ['managed', 'plugin'];
 const mode: ServerMode =
@@ -15,8 +15,6 @@ const migrate = (databaseUrl: string) =>
       'bun',
       ['run', '--cwd', '../../packages/db', 'db:migrate:deploy'],
       {
-        // biome-ignore lint/style/noProcessEnv: The migrations run with the server's environment, as in the release.
-        // biome-ignore lint/style/useNamingConvention: Runtime environment variable name.
         env: { ...process.env, DATABASE_URL: databaseUrl },
         stdio: ['ignore', 'ignore', 'inherit'],
       },

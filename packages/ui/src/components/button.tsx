@@ -1,6 +1,5 @@
 import {
   type ButtonHTMLAttributes,
-  // biome-ignore lint/correctness/noUnresolvedImports: React exposes Children at runtime and in its types; Biome cannot resolve the conditional CommonJS export.
   Children,
   cloneElement,
   isValidElement,
@@ -90,6 +89,7 @@ export const Button = (props: ButtonProps): ReactElement => {
   } & Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'type'>;
 
   return (
+    // eslint-disable-next-line react/button-has-type -- The type defaults to button.
     <button type={type ?? 'button'} className={composed} {...buttonRest}>
       {children as ReactNode}
     </button>

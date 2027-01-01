@@ -37,7 +37,7 @@ export const NetworkScannersPanel = ({
     <Card>
       <CardHeader>
         <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-3">
-          <h2 className="serif text-[20px] text-ink tracking-[-0.022em]">
+          <h2 className="serif text-ink text-[20px] tracking-[-0.022em]">
             Network scanners
           </h2>
           <Button
@@ -54,7 +54,7 @@ export const NetworkScannersPanel = ({
         {scanners.length === 0 ? (
           <p
             role="status"
-            className="py-6 text-center text-[13px] text-graphite"
+            className="text-graphite py-6 text-center text-[13px]"
           >
             {discoveryMessages[discoveryStatus]}
           </p>

@@ -7,7 +7,7 @@ const readClaudeApiKey = Effect.suspend(() =>
   claudeApiKeyConfig.parse(ConfigProvider.fromEnv()),
 );
 
-export const getClaudeApiKey = (): Option.Option<Redacted.Redacted<string>> =>
+export const getClaudeApiKey = (): Option.Option<Redacted.Redacted> =>
   Effect.runSync(readClaudeApiKey).pipe(
     Option.filter((apiKey) => Redacted.value(apiKey).trim().length > 0),
   );

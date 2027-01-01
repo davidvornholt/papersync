@@ -18,6 +18,9 @@
     "//#lint": {
       "outputs": []
     },
+    "//#fmt:check": {
+      "outputs": []
+    },
     "//#lint:fix": {
       "cache": false,
       "outputs": []

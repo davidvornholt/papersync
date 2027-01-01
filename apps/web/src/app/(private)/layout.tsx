@@ -1,5 +1,4 @@
 import { LogOut } from 'lucide-react';
-// biome-ignore lint/correctness/noUnresolvedImports: Biome cannot resolve this conditional CommonJS export; TypeScript and the production build verify it.
 import { type ReactNode, Suspense } from 'react';
 import { signOut } from '@/shared/auth/login-action';
 import { requireSession } from '@/shared/auth/session';
@@ -13,7 +12,7 @@ const PrivateContent = async ({
   return (
     <>
       {children}
-      <footer className="shell mt-8 border-hairline border-t py-6">
+      <footer className="shell border-hairline mt-8 border-t py-6">
         <div className="flex items-center justify-between gap-4">
           <span className="serif text-lg">PaperSync</span>
           <form action={signOut}>

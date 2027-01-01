@@ -15,7 +15,7 @@ type MainLayoutProps = {
 export const MainLayout = ({
   children,
 }: MainLayoutProps): React.ReactElement => (
-  <div className="min-h-screen bg-paper text-ink">
+  <div className="bg-paper text-ink min-h-screen">
     <Navigation />
     <main className="min-h-screen pb-16 md:pt-16 md:pb-0">{children}</main>
   </div>
