@@ -1,8 +1,8 @@
-import type * as playwright from '@playwright/test';
+import type { BrowserContext, Page } from '@playwright/test';
 import { expect } from '@playwright/test';
 
 /** Draws a page of the paper planner, as a PNG data URL, in the browser. */
-export const createPlannerImage = (page: playwright.Page, week = '2026-W01') =>
+export const createPlannerImage = (page: Page, week = '2026-W01') =>
   page.evaluate((printedWeek) => {
     const width = 500;
     const height = 300;
@@ -26,7 +26,7 @@ export const createPlannerImage = (page: playwright.Page, week = '2026-W01') =>
 
 /** A photo of a planner page, ready for a file input. */
 export const plannerPhoto = async (
-  page: playwright.Page,
+  page: Page,
   name: string,
   week = '2026-W01',
 ) => ({
@@ -40,7 +40,7 @@ export const plannerPhoto = async (
 
 /** Picks photos with the file picker once Scan accepts them. */
 export const pickPhotos = async (
-  page: playwright.Page,
+  page: Page,
   names: ReadonlyArray<string>,
   week = '2026-W01',
 ) => {
@@ -51,14 +51,11 @@ export const pickPhotos = async (
   );
 };
 
-export const sheetPhotos = (page: playwright.Page) =>
+export const sheetPhotos = (page: Page) =>
   page.getByRole('list', { name: 'Photos of the sheet' }).getByRole('listitem');
 
 /** Android shares photos by posting the manifest's share target form. */
-export const sharePhotos = async (
-  page: playwright.Page,
-  names: ReadonlyArray<string>,
-) => {
+export const sharePhotos = async (page: Page, names: ReadonlyArray<string>) => {
   await page.evaluate(() => {
     const form = document.createElement('form');
     form.id = 'share';
@@ -83,14 +80,14 @@ export const sharePhotos = async (
     .evaluate((form) => (form as HTMLFormElement).submit());
 };
 
-export const waitForServiceWorker = (page: playwright.Page) =>
+export const waitForServiceWorker = (page: Page) =>
   page.waitForFunction(() => navigator.serviceWorker.controller !== null);
 
 // Preparing photos takes a moment on a phone, and the journeys leave Scan
 // during it. `holdPreparation` keeps photos picked from then on in
 // preparation until `releasePreparation`, so they finish while Scan is hidden.
 type HeldPreparation = { hold: () => void; release: () => void };
-export const preparationControls = (context: playwright.BrowserContext) =>
+export const preparationControls = (context: BrowserContext) =>
   context.addInitScript(() => {
     const decode = globalThis.createImageBitmap.bind(globalThis);
     let held = Promise.withResolvers<void>();
@@ -109,13 +106,13 @@ export const preparationControls = (context: playwright.BrowserContext) =>
       ) => held.promise.then(() => decode(image, options)),
     });
   });
-export const holdPreparation = (page: playwright.Page) =>
+export const holdPreparation = (page: Page) =>
   page.evaluate(() =>
     (
       globalThis as unknown as { preparation: HeldPreparation }
     ).preparation.hold(),
   );
-export const releasePreparation = (page: playwright.Page) =>
+export const releasePreparation = (page: Page) =>
   page.evaluate(() =>
     (
       globalThis as unknown as { preparation: HeldPreparation }

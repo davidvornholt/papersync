@@ -33,7 +33,7 @@ export const ToggleButtons = ({
   onChange,
 }: ToggleButtonsProps): React.ReactElement => (
   <div
-    className={`grid ${gridColsClass(options.length)} gap-px border border-hairline bg-hairline`}
+    className={`grid ${gridColsClass(options.length)} border-hairline bg-hairline gap-px border`}
   >
     {options.map((option) => {
       const isActive = value === option.value;
@@ -54,7 +54,7 @@ export const ToggleButtons = ({
               layoutId="toggle-buttons-indicator"
               transition={indicator}
               aria-hidden={true}
-              className="absolute inset-y-0 left-0 w-[2px] bg-accent"
+              className="bg-accent absolute inset-y-0 left-0 w-[2px]"
             />
           ) : null}
           <div className="flex items-start gap-3">
@@ -74,7 +74,7 @@ export const ToggleButtons = ({
               >
                 {option.label}
               </p>
-              <p className="mt-1 text-[13px] text-graphite leading-snug">
+              <p className="text-graphite mt-1 text-[13px] leading-snug">
                 {option.description}
               </p>
             </div>

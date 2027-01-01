@@ -49,7 +49,7 @@ export const SubjectPicker = ({
               layout={true}
               variants={chip}
               {...presence}
-              className="serif-italic list-none text-[14px] text-graphite"
+              className="serif-italic text-graphite list-none text-[14px]"
             >
               {emptyLabel}
             </motion.li>
@@ -62,9 +62,9 @@ export const SubjectPicker = ({
                 variants={chip}
                 {...presence}
                 transition={open}
-                className="flex items-center gap-1 bg-ink pr-1 pl-3 text-paper"
+                className="bg-ink text-paper flex items-center gap-1 pr-1 pl-3"
               >
-                <span className="mono text-[10px] text-paper/60">
+                <span className="mono text-paper/60 text-[10px]">
                   {String(index + 1).padStart(2, '0')}
                 </span>
                 <span className="py-2 text-[13px]">{subject.name}</span>
@@ -72,7 +72,7 @@ export const SubjectPicker = ({
                   type="button"
                   onClick={() => onRemove(subject.id)}
                   aria-label={`Remove ${subject.name} from ${scope}`}
-                  className="inline-flex size-8 cursor-pointer touch-manipulation items-center justify-center text-paper/70 transition-colors hover:text-paper focus-visible:text-paper"
+                  className="text-paper/70 hover:text-paper focus-visible:text-paper inline-flex size-8 cursor-pointer touch-manipulation items-center justify-center transition-colors"
                 >
                   <X size={14} aria-hidden={true} />
                 </button>
@@ -101,7 +101,7 @@ export const SubjectPicker = ({
                   type="button"
                   onClick={() => onAdd(subject.id)}
                   aria-label={`Add ${subject.name} to ${scope}`}
-                  className="inline-flex min-h-10 cursor-pointer touch-manipulation items-center gap-1.5 border border-hairline-strong bg-paper px-3 text-[13px] text-ink transition-colors hover:border-ink hover:bg-paper-deep focus-visible:border-ink"
+                  className="border-hairline-strong bg-paper text-ink hover:border-ink hover:bg-paper-deep focus-visible:border-ink inline-flex min-h-10 cursor-pointer touch-manipulation items-center gap-1.5 border px-3 text-[13px] transition-colors"
                 >
                   <Plus
                     size={13}

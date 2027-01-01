@@ -28,10 +28,10 @@ export const SettingsSubjectsCard = ({
 }: SettingsSubjectsCardProps): React.ReactElement => (
   <Card>
     <CardHeader>
-      <h2 className="serif text-[20px] text-ink tracking-[-0.022em]">
+      <h2 className="serif text-ink text-[20px] tracking-[-0.022em]">
         Subjects & timetable
       </h2>
-      <p className="mt-0.5 text-[13px] text-graphite">
+      <p className="text-graphite mt-0.5 text-[13px]">
         {`${settings.subjects.length} subject${settings.subjects.length === 1 ? '' : 's'} · ${configuredDaysCount} day${configuredDaysCount === 1 ? '' : 's'} with classes`}
       </p>
     </CardHeader>
@@ -39,7 +39,7 @@ export const SettingsSubjectsCard = ({
     <CardContent className="space-y-7">
       <div>
         <div className="mb-2 flex items-baseline justify-between">
-          <h3 className="serif text-[16px] text-ink tracking-[-0.018em]">
+          <h3 className="serif text-ink text-[16px] tracking-[-0.018em]">
             Subjects
           </h3>
           <Button variant="ghost" size="sm" onClick={onOpenSubjectModal}>
@@ -65,10 +65,10 @@ export const SettingsSubjectsCard = ({
       <div className="rule" />
 
       <div>
-        <h3 className="serif mb-1 text-[16px] text-ink tracking-[-0.018em]">
+        <h3 className="serif text-ink mb-1 text-[16px] tracking-[-0.018em]">
           Weekly schedule
         </h3>
-        <p className="mb-4 text-[13px] text-graphite">
+        <p className="text-graphite mb-4 text-[13px]">
           Pick which subjects you have on each day. Each becomes a row on the
           printed sheet, in this order.
         </p>

@@ -1,4 +1,3 @@
-// biome-ignore lint/correctness/noUnresolvedImports: Biome cannot resolve this conditional CommonJS export; TypeScript and the production build verify it.
 import Bonjour, { type Service } from 'bonjour-service';
 import { Effect, Layer } from 'effect';
 import { serviceToScanner } from './scanner-discovery-mappers';
@@ -88,8 +87,5 @@ const createMdnsDiscoveryService = (): ScannerDiscoveryServiceContract => ({
     }),
 });
 
-export const MdnsDiscoveryLayer: Layer.Layer<
-  ScannerDiscoveryServiceContract,
-  never,
-  never
-> = Layer.succeed(ScannerDiscoveryServiceTag, createMdnsDiscoveryService());
+export const MdnsDiscoveryLayer: Layer.Layer<ScannerDiscoveryServiceContract> =
+  Layer.succeed(ScannerDiscoveryServiceTag, createMdnsDiscoveryService());

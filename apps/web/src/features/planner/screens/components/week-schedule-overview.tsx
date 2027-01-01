@@ -60,29 +60,29 @@ export const WeekScheduleOverview = ({
           <motion.li
             key={day}
             variants={rise}
-            className={`relative border-hairline border-b px-1 py-3 last:border-b-0 ${
+            className={`border-hairline relative border-b px-1 py-3 last:border-b-0 ${
               hasException ? 'bg-warning/5' : ''
             }`}
           >
             {hasException ? (
               <span
                 aria-hidden={true}
-                className="absolute inset-y-2 left-0 w-[2px] bg-warning"
+                className="bg-warning absolute inset-y-2 left-0 w-[2px]"
               />
             ) : null}
             <div className="grid grid-cols-[64px_1fr] items-start gap-3 sm:grid-cols-[72px_1fr_auto] sm:items-center sm:gap-4">
               <div className="pt-0.5">
-                <p className="mono text-[10px] text-graphite uppercase tracking-[0.18em]">
+                <p className="mono text-graphite text-[10px] tracking-[0.18em] uppercase">
                   {DAY_SHORT_LABELS[day]}
                 </p>
-                <p className="serif mt-0.5 text-[15px] text-ink leading-tight">
+                <p className="serif text-ink mt-0.5 text-[15px] leading-tight">
                   {dateStr}
                 </p>
               </div>
 
               <div className="min-w-0">
                 {subjectIds.length === 0 ? (
-                  <span className="serif-italic text-[13px] text-graphite">
+                  <span className="serif-italic text-graphite text-[13px]">
                     No classes
                   </span>
                 ) : (
@@ -90,7 +90,7 @@ export const WeekScheduleOverview = ({
                     {subjectIds.map((subjectId) => (
                       <span
                         key={subjectId}
-                        className="border border-hairline bg-paper-deep px-2 py-0.5 text-[12px] text-ink"
+                        className="border-hairline bg-paper-deep text-ink border px-2 py-0.5 text-[12px]"
                       >
                         {getSubjectName(subjectId)}
                       </span>
@@ -98,7 +98,7 @@ export const WeekScheduleOverview = ({
                   </div>
                 )}
                 {exception?.reason ? (
-                  <p className="serif-italic mt-1 text-[12px] text-warning">
+                  <p className="serif-italic text-warning mt-1 text-[12px]">
                     {exception.reason}
                   </p>
                 ) : null}

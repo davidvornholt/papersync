@@ -21,9 +21,9 @@ export const SubjectListItem = ({
     layout={true}
     variants={listItem}
     {...presence}
-    className="flex items-center justify-between gap-3 border-hairline border-b px-1 py-3 last:border-b-0"
+    className="border-hairline flex items-center justify-between gap-3 border-b px-1 py-3 last:border-b-0"
   >
-    <span className="serif min-w-0 truncate text-[16px] text-ink tracking-[-0.018em]">
+    <span className="serif text-ink min-w-0 truncate text-[16px] tracking-[-0.018em]">
       {subject.name}
     </span>
     <div className="flex shrink-0 items-center gap-1">

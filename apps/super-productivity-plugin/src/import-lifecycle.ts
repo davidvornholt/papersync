@@ -1,9 +1,9 @@
 import { Effect, Fiber } from 'effect';
 
-type ImportEffect = Effect.Effect<void, never>;
+type ImportEffect = Effect.Effect<void>;
 
 export const createImportController = () => {
-  const activeImports = new Set<Fiber.Fiber<void, never>>();
+  const activeImports = new Set<Fiber.Fiber<void>>();
 
   const start = (importEffect: ImportEffect) => {
     const fiber = Effect.runFork(importEffect);

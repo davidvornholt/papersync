@@ -1,6 +1,6 @@
 import { scanWcag22AaViolations } from '@davidvornholt/browser-testing/axe';
 import { mobileDeviceTag } from '@davidvornholt/browser-testing/playwright-config';
-import type * as playwright from '@playwright/test';
+import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures';
 import { pickPhotos, sheetPhotos } from './photos';
 
@@ -17,7 +17,7 @@ const entry = (content: string, dueDate: string | null = '2026-01-02') => ({
   dueDate,
 });
 
-const analyze = (page: playwright.Page) =>
+const analyze = (page: Page) =>
   page.getByRole('button', { name: analyzeButton }).click();
 
 test('an older sheet retains its week and supports review, empty scans, and extraction errors', async ({
@@ -53,94 +53,98 @@ test('an older sheet retains its week and supports review, empty scans, and extr
   expect(await scanWcag22AaViolations(page)).toEqual([]);
 });
 
-test('a sheet uses OCR for its week and only asks for unreadable weeks', {
-  tag: mobileDeviceTag,
-}, async ({ page, ollama, isMobile }) => {
-  const read = entry('Exercises 1–3');
-  ollama.answer({ weekId: '2026-W01', entries: [read], confidence: 1 });
-  await page.goto('/scan');
-  await pickPhotos(page, ['printed-week.png']);
-  const process = page.getByRole('button', { name: analyzeButton });
-  await expect(process).toBeEnabled();
-  await process.click();
-  await expect(page.getByText('Sheet week: 2026-W01')).toBeVisible();
-  const approve = page.getByRole('button', { name: 'Approve and save' });
-  await expect(approve).toBeEnabled();
-  expect(await scanWcag22AaViolations(page)).toEqual([]);
+test(
+  'a sheet uses OCR for its week and only asks for unreadable weeks',
+  {
+    tag: mobileDeviceTag,
+  },
+  async ({ page, ollama, isMobile }) => {
+    const read = entry('Exercises 1–3');
+    ollama.answer({ weekId: '2026-W01', entries: [read], confidence: 1 });
+    await page.goto('/scan');
+    await pickPhotos(page, ['printed-week.png']);
+    const process = page.getByRole('button', { name: analyzeButton });
+    await expect(process).toBeEnabled();
+    await process.click();
+    await expect(page.getByText('Sheet week: 2026-W01')).toBeVisible();
+    const approve = page.getByRole('button', { name: 'Approve and save' });
+    await expect(approve).toBeEnabled();
+    expect(await scanWcag22AaViolations(page)).toEqual([]);
 
-  await page.getByRole('button', { name: 'Start over' }).click();
-  await expect(
-    page.getByRole('button', { name: 'Take photo', exact: true }),
-  ).toBeVisible();
-  await expect(page.getByLabel('Task')).toHaveCount(0);
-  ollama.answer({
-    weekId: null,
-    entries: [{ ...read, dueDate: null }],
-    confidence: 1,
-  });
-  await pickPhotos(page, ['unreadable-week.png']);
-  await process.click();
-  await expect(approve).toBeDisabled();
-  const requestsBeforeCorrection = ollama.requests.length;
-  const homework = page.getByLabel('Task');
-  await homework.fill('Exercises 1–4, corrected');
-  await page.getByLabel('Due date').fill('2026-01-06');
-  const weekInput = page.getByLabel('Week printed on the sheet');
-  await expect(weekInput).toBeVisible();
-  await weekInput.focus();
-  // On desktop, native week inputs emit a change for the partial year while
-  // typing. Under mobile emulation Chromium draws the field as one control that
-  // opens the system picker, with no segments for the keyboard to edit, so
-  // there the same values are filled instead.
-  if (isMobile) {
-    await weekInput.fill('0002-W01');
-  } else {
-    await page.keyboard.type('01');
-    await page.keyboard.press('ArrowRight');
-    await page.keyboard.press('2');
-  }
-  await expect(weekInput).toHaveValue('0002-W01');
-  await expect(homework).toHaveValue('Exercises 1–4, corrected');
-  await expect(approve).toBeDisabled();
-  await expect(page.getByText('Sheet week: 0002-W01')).toBeVisible();
-  await expect(
-    page.locator('details').filter({ has: weekInput }),
-  ).toHaveAttribute('open', '');
-  await expect(weekInput).toBeFocused();
-  if (isMobile) {
-    await weekInput.fill('2026-W01');
-  } else {
-    await page.keyboard.type('026');
-  }
-  await expect(weekInput).toHaveValue('2026-W01');
-  await expect(weekInput).toBeFocused();
-  await expect(approve).toBeDisabled();
-  // A lost connection is forced once; the server would have answered.
-  await page.route('**/scan', (route) => route.abort(), { times: 1 });
-  await page
-    .getByRole('button', { name: 'Use this week', exact: true })
-    .click();
-  const failure = page
-    .getByRole('alert')
-    .filter({ hasText: 'PaperSync could not complete' });
-  await expect(failure).toContainText(
-    'PaperSync could not complete the request',
-  );
-  await failure.getByRole('button', { name: 'Dismiss', exact: true }).click();
-  await expect(homework).toHaveValue('Exercises 1–4, corrected');
-  await expect(approve).toBeDisabled();
-  await page
-    .getByRole('button', { name: 'Use this week', exact: true })
-    .click();
-  await expect(approve).toBeEnabled();
-  await expect(homework).toHaveValue('Exercises 1–4, corrected');
-  await expect(page.getByLabel('Due date')).toHaveValue('2026-01-06');
-  expect(ollama.requests).toHaveLength(requestsBeforeCorrection);
-  expect(await scanWcag22AaViolations(page)).toEqual([]);
-  await expect(
-    page.getByRole('button', { name: 'Dismiss', exact: true }),
-  ).toHaveCount(0);
-});
+    await page.getByRole('button', { name: 'Start over' }).click();
+    await expect(
+      page.getByRole('button', { name: 'Take photo', exact: true }),
+    ).toBeVisible();
+    await expect(page.getByLabel('Task')).toHaveCount(0);
+    ollama.answer({
+      weekId: null,
+      entries: [{ ...read, dueDate: null }],
+      confidence: 1,
+    });
+    await pickPhotos(page, ['unreadable-week.png']);
+    await process.click();
+    await expect(approve).toBeDisabled();
+    const requestsBeforeCorrection = ollama.requests.length;
+    const homework = page.getByLabel('Task');
+    await homework.fill('Exercises 1–4, corrected');
+    await page.getByLabel('Due date').fill('2026-01-06');
+    const weekInput = page.getByLabel('Week printed on the sheet');
+    await expect(weekInput).toBeVisible();
+    await weekInput.focus();
+    // On desktop, native week inputs emit a change for the partial year while
+    // typing. Under mobile emulation Chromium draws the field as one control that
+    // opens the system picker, with no segments for the keyboard to edit, so
+    // there the same values are filled instead.
+    if (isMobile) {
+      await weekInput.fill('0002-W01');
+    } else {
+      await page.keyboard.type('01');
+      await page.keyboard.press('ArrowRight');
+      await page.keyboard.press('2');
+    }
+    await expect(weekInput).toHaveValue('0002-W01');
+    await expect(homework).toHaveValue('Exercises 1–4, corrected');
+    await expect(approve).toBeDisabled();
+    await expect(page.getByText('Sheet week: 0002-W01')).toBeVisible();
+    await expect(
+      page.locator('details').filter({ has: weekInput }),
+    ).toHaveAttribute('open', '');
+    await expect(weekInput).toBeFocused();
+    if (isMobile) {
+      await weekInput.fill('2026-W01');
+    } else {
+      await page.keyboard.type('026');
+    }
+    await expect(weekInput).toHaveValue('2026-W01');
+    await expect(weekInput).toBeFocused();
+    await expect(approve).toBeDisabled();
+    // A lost connection is forced once; the server would have answered.
+    await page.route('**/scan', (route) => route.abort(), { times: 1 });
+    await page
+      .getByRole('button', { name: 'Use this week', exact: true })
+      .click();
+    const failure = page
+      .getByRole('alert')
+      .filter({ hasText: 'PaperSync could not complete' });
+    await expect(failure).toContainText(
+      'PaperSync could not complete the request',
+    );
+    await failure.getByRole('button', { name: 'Dismiss', exact: true }).click();
+    await expect(homework).toHaveValue('Exercises 1–4, corrected');
+    await expect(approve).toBeDisabled();
+    await page
+      .getByRole('button', { name: 'Use this week', exact: true })
+      .click();
+    await expect(approve).toBeEnabled();
+    await expect(homework).toHaveValue('Exercises 1–4, corrected');
+    await expect(page.getByLabel('Due date')).toHaveValue('2026-01-06');
+    expect(ollama.requests).toHaveLength(requestsBeforeCorrection);
+    expect(await scanWcag22AaViolations(page)).toEqual([]);
+    await expect(
+      page.getByRole('button', { name: 'Dismiss', exact: true }),
+    ).toHaveCount(0);
+  },
+);
 
 test('rescans collapse saved homework and allow deliberate corrections without losing typing focus', async ({
   page,

@@ -53,7 +53,7 @@ const parseResolutions = (section: string): Array<number> => {
     section.match(/<scan:XResolution>(?:\d+)<\/scan:XResolution>/giu) || [];
 
   for (const match of matches) {
-    const value = Number.parseInt(match.replace(/<\/?[^>]+>/gu, ''), 10);
+    const value = Number.parseInt(match.replaceAll(/<\/?[^>]+>/gu, ''), 10);
     if (!(Number.isNaN(value) || resolutions.includes(value))) {
       resolutions.push(value);
     }
@@ -95,14 +95,12 @@ const parseSourceCapabilities = (
   const maxHeight = parseDimension(xml, 'scan:MaxHeight', a4Height);
   const inputSources: Array<InputSource> = [];
   const sourceCapabilities: Record<InputSource, SourceCapabilities> = {
-    // biome-ignore lint/style/useNamingConvention: eSCL protocol value required by scanners.
     Platen: {
       resolutions: [defaultResolution],
       colorModes: ['color', 'grayscale'],
       maxWidth,
       maxHeight,
     },
-    // biome-ignore lint/style/useNamingConvention: eSCL protocol value required by scanners.
     Adf: {
       resolutions: [defaultResolution],
       colorModes: ['color', 'grayscale'],
@@ -174,9 +172,7 @@ export const createScanRequestXml = (
     png: 'image/png',
   };
   const inputSourceMap: Record<InputSource, string> = {
-    // biome-ignore lint/style/useNamingConvention: eSCL protocol value required by scanners.
     Platen: 'Platen',
-    // biome-ignore lint/style/useNamingConvention: eSCL protocol value required by scanners.
     Adf: 'Feeder',
   };
 

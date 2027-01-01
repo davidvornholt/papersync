@@ -122,9 +122,7 @@ const scan = (scanner: DiscoveredScanner, inputSource: InputSource) =>
 
 it('scans an A4 page on a scanner that takes A4 or larger', async () => {
   const { requested, scanner } = await startScanner({
-    // biome-ignore lint/style/useNamingConvention: eSCL protocol value required by scanners.
     Platen: { width: letterWidth, height: legalHeight },
-    // biome-ignore lint/style/useNamingConvention: eSCL protocol value required by scanners.
     Adf: { width: letterWidth, height: legalHeight },
   });
 
@@ -135,9 +133,7 @@ it('scans an A4 page on a scanner that takes A4 or larger', async () => {
 
 it('keeps the scan region within a Letter-sized glass', async () => {
   const { requested, scanner } = await startScanner({
-    // biome-ignore lint/style/useNamingConvention: eSCL protocol value required by scanners.
     Platen: { width: letterWidth, height: letterHeight },
-    // biome-ignore lint/style/useNamingConvention: eSCL protocol value required by scanners.
     Adf: { width: letterWidth, height: legalHeight },
   });
 
@@ -149,9 +145,7 @@ it('keeps the scan region within a Letter-sized glass', async () => {
 
 it('keeps the scan region within the feeder when it is narrower than the glass', async () => {
   const { requested, scanner } = await startScanner({
-    // biome-ignore lint/style/useNamingConvention: eSCL protocol value required by scanners.
     Platen: { width: letterWidth, height: legalHeight },
-    // biome-ignore lint/style/useNamingConvention: eSCL protocol value required by scanners.
     Adf: { width: smallFeederWidth, height: legalHeight },
   });
 
@@ -167,9 +161,7 @@ it('scans an A4 page on a scanner that leaves its limits out', async () => {
     height: Number.POSITIVE_INFINITY,
   };
   const { requested, scanner } = await startScanner({
-    // biome-ignore lint/style/useNamingConvention: eSCL protocol value required by scanners.
     Platen: unstated,
-    // biome-ignore lint/style/useNamingConvention: eSCL protocol value required by scanners.
     Adf: unstated,
   });
 

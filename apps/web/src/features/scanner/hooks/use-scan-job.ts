@@ -27,20 +27,18 @@ type ScanJobOptions = {
 };
 
 const toReviewEntries = (finished: FinishedScanJob & { status: 'complete' }) =>
-  finished.analysis.data.entries.map(
-    (entry): ExtractedEntry => ({
-      id: crypto.randomUUID(),
-      day: entry.day,
-      subject: entry.subject,
-      content: entry.content,
-      action: entry.action,
-      dueDate: entry.dueDate,
-      savedHomeworkIds: entry.savedHomeworkIds,
-      readingId: entry.readingId,
-      readDueDate: entry.readDueDate,
-      savedDueDate: entry.savedDueDate,
-    }),
-  );
+  finished.analysis.data.entries.map((entry): ExtractedEntry => ({
+    id: crypto.randomUUID(),
+    day: entry.day,
+    subject: entry.subject,
+    content: entry.content,
+    action: entry.action,
+    dueDate: entry.dueDate,
+    savedHomeworkIds: entry.savedHomeworkIds,
+    readingId: entry.readingId,
+    readDueDate: entry.readDueDate,
+    savedDueDate: entry.savedDueDate,
+  }));
 
 /**
  * Uploads photos and follows the resulting server job. Following is tied to

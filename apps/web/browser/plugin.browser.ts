@@ -1,5 +1,5 @@
 import { scanWcag22AaViolations } from '@davidvornholt/browser-testing/axe';
-import type * as playwright from '@playwright/test';
+import type { Page } from '@playwright/test';
 import { pluginOrigin } from './addresses';
 import { expect, type FakeOllama, test } from './fixtures';
 import { pickPhotos } from './photos';
@@ -16,7 +16,7 @@ const dueDate = '2026-09-18';
 const analyzeButton = /^Analyze photo/u;
 
 const saveHomework = async (
-  page: playwright.Page,
+  page: Page,
   ollama: FakeOllama,
   week: string,
   subjects: ReadonlyArray<string>,
@@ -43,7 +43,7 @@ const saveHomework = async (
   ).toBeVisible();
 };
 
-const createConnectionKey = async (page: playwright.Page) => {
+const createConnectionKey = async (page: Page) => {
   await page.goto('/settings');
   await page.getByRole('button', { name: 'Create connection key' }).click();
   const key = page.getByLabel('Connection key, shown once');
@@ -51,7 +51,7 @@ const createConnectionKey = async (page: playwright.Page) => {
   return key.inputValue();
 };
 
-const waitingCount = (page: playwright.Page) =>
+const waitingCount = (page: Page) =>
   page.getByRole('status').filter({ hasText: 'tasks waiting to import' });
 
 test('saved homework reaches Super Productivity with a key from Settings, matching subject tags and asking for the rest', async ({

@@ -9,8 +9,8 @@ export const ResultsEmptyState = (): React.ReactElement => (
     key="empty"
     className="flex flex-1 flex-col items-center justify-center py-16 text-center"
   >
-    <p className="font-medium text-ink">No new entries detected</p>
-    <p className="mt-1 text-graphite text-sm">
+    <p className="text-ink font-medium">No new entries detected</p>
+    <p className="text-graphite mt-1 text-sm">
       The scan may not contain handwritten content
     </p>
   </StateView>
@@ -28,10 +28,10 @@ export const ResultsProcessingState = ({
     className="flex flex-1 flex-col items-center justify-center py-16 text-center"
   >
     <Spinner size="lg" />
-    <p role="status" className="mt-4 font-medium text-ink">
+    <p role="status" className="text-ink mt-4 font-medium">
       {isUploading ? 'Uploading photos…' : 'Analyzing handwriting…'}
     </p>
-    <p className="mt-1 max-w-xs text-graphite text-sm">
+    <p className="text-graphite mt-1 max-w-xs text-sm">
       {isUploading
         ? 'Keep PaperSync open until the upload finishes.'
         : 'You can switch apps or lock your phone. The result will be here when you come back.'}
@@ -64,7 +64,7 @@ export const ResultsErrorState = ({
     key="error"
     className="flex flex-1 flex-col items-center justify-center py-16 text-center"
   >
-    <p className="font-medium text-ink">Processing failed</p>
-    <p className="mt-1 text-graphite text-sm">{message}</p>
+    <p className="text-ink font-medium">Processing failed</p>
+    <p className="text-graphite mt-1 text-sm">{message}</p>
   </StateView>
 );

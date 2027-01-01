@@ -69,14 +69,14 @@ export const SettingsScreen = ({
                   key={section.number}
                   className="grid grid-cols-[36px_1fr] items-baseline gap-3"
                 >
-                  <span className="mono text-[12px] text-graphite">
+                  <span className="mono text-graphite text-[12px]">
                     {section.number}
                   </span>
                   <div>
-                    <p className="serif text-[18px] text-ink leading-tight">
+                    <p className="serif text-ink text-[18px] leading-tight">
                       {section.title}
                     </p>
-                    <p className="serif-italic mt-0.5 text-[13px] text-graphite">
+                    <p className="serif-italic text-graphite mt-0.5 text-[13px]">
                       {section.italic}
                     </p>
                   </div>

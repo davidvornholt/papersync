@@ -1,5 +1,4 @@
 import { afterEach, expect, it } from 'bun:test';
-// biome-ignore lint/correctness/noNodejsModules: This test restores the disposable process environment used by the browser server.
 import process from 'node:process';
 import { hasClaudeConfiguration } from '../src/shared/ocr/services/vision-claude-config';
 import { serverEnvironment } from './addresses';

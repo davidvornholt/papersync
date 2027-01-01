@@ -61,10 +61,8 @@ test.describe('signed out', () => {
     const manifest = await (await request.get('/manifest.webmanifest')).json();
     expect(manifest).toMatchObject({
       name: 'PaperSync',
-      // biome-ignore lint/style/useNamingConvention: Web app manifest member name.
       start_url: '/scan',
       display: 'standalone',
-      // biome-ignore lint/style/useNamingConvention: Web app manifest member name.
       share_target: {
         action: '/share-target',
         method: 'POST',
@@ -134,68 +132,76 @@ test('the installed app shows an offline page instead of a browser error', async
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 });
 
-test('shared styles preserve card spacing and heading sizes', {
-  tag: mobileDeviceTag,
-}, async ({ page, isMobile }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/settings');
-  const heading = page.getByRole('heading', {
-    name: 'Subjects & timetable',
-    exact: true,
-  });
-  await expect(heading).toHaveCSS('font-size', '20px');
-  const header = heading.locator('..');
-  await expect(header).toHaveCSS('padding-top', isMobile ? '20px' : '24px');
-  await expect(header).toHaveCSS('padding-left', isMobile ? '20px' : '28px');
-  const content = header.locator('xpath=following-sibling::*[1]');
-  await expect(content).toHaveCSS('padding-top', isMobile ? '20px' : '24px');
-  await expect(content).toHaveCSS('padding-left', isMobile ? '20px' : '28px');
-  await expect(
-    page.getByRole('button', { name: 'Add subject', exact: true }),
-  ).toHaveCSS('transition-duration', '1e-05s');
-  const shell = page.locator('.page-shell');
-  const settingsWidth = (await shell.boundingBox())?.width;
-  const sectionsWidth = await page
-    .locator('.page-shell > div')
-    .last()
-    .evaluate((element) => element.getBoundingClientRect().width);
-  const shellContentWidth = await shell.evaluate(
-    (element) =>
-      element.clientWidth -
-      Number.parseFloat(getComputedStyle(element).paddingLeft) -
-      Number.parseFloat(getComputedStyle(element).paddingRight),
-  );
-  expect(sectionsWidth).toBeCloseTo(shellContentWidth, 0);
-  await page.goto('/scan');
-  await expect(page.locator('div.page-shell')).toBeVisible();
-  expect((await page.locator('div.page-shell').boundingBox())?.width).toBe(
-    settingsWidth,
-  );
-  await expect(
-    page.getByRole('heading', { name: '1. Scan the sheet', exact: true }),
-  ).toHaveCSS('font-size', '24px');
-});
+test(
+  'shared styles preserve card spacing and heading sizes',
+  {
+    tag: mobileDeviceTag,
+  },
+  async ({ page, isMobile }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/settings');
+    const heading = page.getByRole('heading', {
+      name: 'Subjects & timetable',
+      exact: true,
+    });
+    await expect(heading).toHaveCSS('font-size', '20px');
+    const header = heading.locator('..');
+    await expect(header).toHaveCSS('padding-top', isMobile ? '20px' : '24px');
+    await expect(header).toHaveCSS('padding-left', isMobile ? '20px' : '28px');
+    const content = header.locator('xpath=following-sibling::*[1]');
+    await expect(content).toHaveCSS('padding-top', isMobile ? '20px' : '24px');
+    await expect(content).toHaveCSS('padding-left', isMobile ? '20px' : '28px');
+    await expect(
+      page.getByRole('button', { name: 'Add subject', exact: true }),
+    ).toHaveCSS('transition-duration', '1e-05s');
+    const shell = page.locator('.page-shell');
+    const settingsWidth = (await shell.boundingBox())?.width;
+    const sectionsWidth = await page
+      .locator('.page-shell > div')
+      .last()
+      .evaluate((element) => element.getBoundingClientRect().width);
+    const shellContentWidth = await shell.evaluate(
+      (element) =>
+        element.clientWidth -
+        Number.parseFloat(getComputedStyle(element).paddingLeft) -
+        Number.parseFloat(getComputedStyle(element).paddingRight),
+    );
+    expect(sectionsWidth).toBeCloseTo(shellContentWidth, 0);
+    await page.goto('/scan');
+    await expect(page.locator('div.page-shell')).toBeVisible();
+    expect((await page.locator('div.page-shell').boundingBox())?.width).toBe(
+      settingsWidth,
+    );
+    await expect(
+      page.getByRole('heading', { name: '1. Scan the sheet', exact: true }),
+    ).toHaveCSS('font-size', '24px');
+  },
+);
 
-test('pointer tooltips respect touch devices and dismiss without moving focus', {
-  tag: mobileDeviceTag,
-}, async ({ page, isMobile }) => {
-  await page.goto('/settings');
-  const help = page
-    .locator('summary')
-    .filter({ hasText: 'How the plugin works' });
-  await help.focus();
-  await page
-    .getByRole('button', { name: 'Edit Chemistry', exact: true })
-    .hover();
-  const tooltip = page.getByRole('tooltip', {
-    name: 'Edit Chemistry',
-    exact: true,
-  });
-  await expect(tooltip).toBeVisible({ visible: !isMobile });
-  await page.keyboard.press('Escape');
-  await expect(tooltip).not.toBeVisible();
-  await expect(help).toBeFocused();
-});
+test(
+  'pointer tooltips respect touch devices and dismiss without moving focus',
+  {
+    tag: mobileDeviceTag,
+  },
+  async ({ page, isMobile }) => {
+    await page.goto('/settings');
+    const help = page
+      .locator('summary')
+      .filter({ hasText: 'How the plugin works' });
+    await help.focus();
+    await page
+      .getByRole('button', { name: 'Edit Chemistry', exact: true })
+      .hover();
+    const tooltip = page.getByRole('tooltip', {
+      name: 'Edit Chemistry',
+      exact: true,
+    });
+    await expect(tooltip).toBeVisible({ visible: !isMobile });
+    await page.keyboard.press('Escape');
+    await expect(tooltip).not.toBeVisible();
+    await expect(help).toBeFocused();
+  },
+);
 
 test('every page that needs the timetable says when it is unavailable', async ({
   page,

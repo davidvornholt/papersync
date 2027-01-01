@@ -1,5 +1,5 @@
 import { scanWcag22AaViolations } from '@davidvornholt/browser-testing/axe';
-import type * as playwright from '@playwright/test';
+import type { Page } from '@playwright/test';
 import { expect, type FakeOllama, test } from './fixtures';
 import {
   holdPreparation,
@@ -114,7 +114,7 @@ test('cancelling stops the analysis on the server', async ({
   ).toBeEnabled();
 });
 
-const goTo = async (page: playwright.Page, name: string, path: string) => {
+const goTo = async (page: Page, name: string, path: string) => {
   await page.getByRole('link', { name, exact: true }).click();
   await expect(page).toHaveURL(path);
 };
@@ -160,7 +160,7 @@ const camera = { width: 4000, height: 3000, fontSize: 160, margin: 200 };
 const reduced = { width: 2048, height: 1536 };
 
 const cameraPhoto = async (
-  page: playwright.Page,
+  page: Page,
   name: string,
   background: 'white' | 'transparent' = 'white',
 ) => {

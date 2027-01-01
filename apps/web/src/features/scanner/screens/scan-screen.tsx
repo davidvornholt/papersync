@@ -38,13 +38,13 @@ const WeekEditor = ({ scan }: { readonly scan: UseScanReturn }) => {
             setIsOpen(true);
             scan.setWeekId(event.target.value);
           }}
-          className="mt-2 block w-full border border-hairline bg-paper p-3"
+          className="border-hairline bg-paper mt-2 block w-full border p-3"
         />
       </label>
-      <p className="mt-2 text-graphite text-sm">{getWeekHelp(scan)}</p>
+      <p className="text-graphite mt-2 text-sm">{getWeekHelp(scan)}</p>
       {scan.state.status === 'complete' ? (
         <>
-          <p className="mt-2 text-graphite text-sm">
+          <p className="text-graphite mt-2 text-sm">
             Changing the week keeps your entries and due dates. Check dates
             against the paper before saving.
           </p>
@@ -76,7 +76,7 @@ export const ScanScreen = (): React.ReactElement => {
       <h1 className="mt-3 text-4xl sm:text-5xl">
         Turn today’s page into a plan.
       </h1>
-      <p className="mt-4 max-w-2xl text-ink-soft">
+      <p className="text-ink-soft mt-4 max-w-2xl">
         Photograph your homework sheet, check the reading against the photos,
         then approve what you want to save.
       </p>
@@ -94,7 +94,7 @@ export const ScanScreen = (): React.ReactElement => {
           </fieldset>
           <details className="border-hairline border-t pt-4">
             <summary className="cursor-pointer">Use a network scanner</summary>
-            <p className="my-3 text-graphite text-sm">
+            <p className="text-graphite my-3 text-sm">
               Available when PaperSync is running on the scanner’s network. For
               this hosted app, upload a photo or a scan saved on your device.
             </p>

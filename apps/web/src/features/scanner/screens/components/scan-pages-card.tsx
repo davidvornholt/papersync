@@ -53,11 +53,11 @@ export const ScanPagesCard = ({
               isCameraPrimary={false}
             />
           ) : (
-            <p className="text-center text-graphite text-sm">
+            <p className="text-graphite text-center text-sm">
               {scan.pageLimit} photos is the most PaperSync reads at once.
             </p>
           )}
-          <div className="flex flex-col-reverse gap-2 border-hairline border-t pt-4 sm:flex-row sm:gap-3">
+          <div className="border-hairline flex flex-col-reverse gap-2 border-t pt-4 sm:flex-row sm:gap-3">
             <Button variant="ghost" onClick={scan.clear} className="sm:flex-1">
               Start over
             </Button>
@@ -71,7 +71,7 @@ export const ScanPagesCard = ({
         </div>
       )}
       {scan.isPreparing ? (
-        <p role="status" className="mt-3 text-center text-graphite text-sm">
+        <p role="status" className="text-graphite mt-3 text-center text-sm">
           Preparing photos…
         </p>
       ) : null}

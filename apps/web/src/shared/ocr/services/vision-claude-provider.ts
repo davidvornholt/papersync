@@ -25,7 +25,7 @@ const extractionFailure =
   'Claude could not extract valid homework. Check the photos and server AI configuration, then retry.';
 
 export const createClaudeVisionProvider = (
-  apiKey: Redacted.Redacted<string>,
+  apiKey: Redacted.Redacted,
 ): VisionProvider => {
   const client = new Anthropic({
     apiKey: Redacted.value(apiKey),
@@ -45,13 +45,11 @@ export const createClaudeVisionProvider = (
           client.beta.messages.create(
             {
               model: CLAUDE_MODEL,
-              // biome-ignore lint/style/useNamingConvention: Claude API field name.
               max_tokens: 16_000,
               betas: ['server-side-fallback-2026-07-01'],
               // The API retries a declined scan on Anthropic's default fallback model.
               fallbacks: 'default',
               thinking: { type: 'adaptive' },
-              // biome-ignore lint/style/useNamingConvention: Claude API field name.
               output_config: { effort: 'medium', format: ocrResponseFormat },
               system: createExtractionSystemPrompt(weekId, images.length),
               messages: [
@@ -61,7 +59,6 @@ export const createClaudeVisionProvider = (
                     type: 'image' as const,
                     source: {
                       type: 'base64' as const,
-                      // biome-ignore lint/style/useNamingConvention: Claude API field name.
                       media_type: image.mediaType,
                       data: Buffer.from(image.data).toString('base64'),
                     },

@@ -68,12 +68,10 @@ export const chooseImportDestination = (
             label: 'Import homework',
             onClick: () => {
               const projectId = selectValue(`#${prefix}-project`);
-              if (
-                !(
-                  projectId &&
-                  activeProjects.some((project) => project.id === projectId)
-                )
-              ) {
+              if (!(
+                projectId &&
+                activeProjects.some((project) => project.id === projectId)
+              )) {
                 api.showSnack({
                   msg: 'Choose a project before importing. If none are listed, create one in Super Productivity and try again.',
                   type: 'ERROR',

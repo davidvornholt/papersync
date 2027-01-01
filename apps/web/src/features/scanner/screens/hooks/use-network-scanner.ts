@@ -29,7 +29,7 @@ export const useNetworkScanner = (
   const [resolution, setResolution] = useState(defaultResolution);
   const [colorMode, setColorMode] = useState<ColorMode>('color');
   const [inputSource, setInputSource] = useState<InputSource>('Platen');
-  const capabilitiesRef = useRef<Fiber.Fiber<unknown, never> | null>(null);
+  const capabilitiesRef = useRef<Fiber.Fiber<unknown> | null>(null);
   const { addToast } = useToast();
   const onFailure = (error: { readonly message: string }) =>
     Effect.sync(() => addToast(error.message, 'error'));

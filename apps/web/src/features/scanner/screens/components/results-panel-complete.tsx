@@ -40,19 +40,19 @@ export const ResultsPanelComplete = ({
   const savedEntries = entries.filter((entry) => entry.action === 'skip');
   return (
     <StateView key="results" className="flex min-h-0 flex-1 flex-col">
-      <div className="mb-4 flex flex-col gap-1 border-hairline border-b pb-4 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
-        <p className="serif text-[18px] text-ink">
+      <div className="border-hairline mb-4 flex flex-col gap-1 border-b pb-4 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
+        <p className="serif text-ink text-[18px]">
           {reviewEntries.length} new or changed entr
           {reviewEntries.length === 1 ? 'y' : 'ies'}
           <span className="serif-italic ink"> read</span>
         </p>
-        <p className="mono text-[11px] text-graphite uppercase tracking-[0.18em]">
+        <p className="mono text-graphite text-[11px] tracking-[0.18em] uppercase">
           {Math.round(confidence * percentageScale)}% confidence
           {modelUsed ? ` · ${modelUsed}` : null}
         </p>
       </div>
 
-      {notes ? <p className="mb-4 text-graphite text-sm">{notes}</p> : null}
+      {notes ? <p className="text-graphite mb-4 text-sm">{notes}</p> : null}
       <div className="min-h-0 flex-1 space-y-3 overflow-y-auto pr-1">
         {reviewEntries.length === 0 ? (
           <p>All recognized homework is already saved.</p>
@@ -72,7 +72,7 @@ export const ResultsPanelComplete = ({
             <summary className="cursor-pointer">
               {savedEntries.length} already saved — show entries
             </summary>
-            <p className="mt-2 text-graphite text-sm">
+            <p className="text-graphite mt-2 text-sm">
               These entries match saved homework and will not be queued again.
               Review an entry to correct it.
             </p>
@@ -80,7 +80,7 @@ export const ResultsPanelComplete = ({
               {savedEntries.map((entry) => {
                 const dueDate = savedDueDateOf(entry);
                 return (
-                  <li key={entry.id} className="border border-hairline p-3">
+                  <li key={entry.id} className="border-hairline border p-3">
                     <p className="text-graphite text-sm">
                       {entry.day} · {entry.subject}
                       {dueDate ? ` · Due ${dueDate}` : ''}
@@ -102,8 +102,8 @@ export const ResultsPanelComplete = ({
         ) : null}
       </div>
 
-      <div className="mt-4 border-hairline border-t pt-4">
-        <p className="mb-3 text-graphite text-sm">
+      <div className="border-hairline mt-4 border-t pt-4">
+        <p className="text-graphite mb-3 text-sm">
           {reviewEntries.length} new or changed tasks will be queued for Super
           Productivity. Remove any entries you do not want to import.
         </p>

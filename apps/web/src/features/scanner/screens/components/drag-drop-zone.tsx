@@ -26,7 +26,7 @@ export const DragDropZone = ({
   };
 
   return (
-    // biome-ignore lint/a11y/noNoninteractiveElementInteractions: Drag-and-drop augments the keyboard-accessible upload and camera buttons.
+    // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- Drag-and-drop augments the keyboard-accessible upload and camera buttons.
     <section
       aria-label="Drop zone for planner images"
       onDrop={handleDrop}
@@ -44,7 +44,7 @@ export const DragDropZone = ({
           animate={
             isDragging ? { scale: 1.05, rotate: 3 } : { scale: 1, rotate: 0 }
           }
-          className="mx-auto mb-5 flex size-14 items-center justify-center rounded-full bg-accent-soft/60"
+          className="bg-accent-soft/60 mx-auto mb-5 flex size-14 items-center justify-center rounded-full"
         >
           <svg
             className={`size-7 transition-colors ${
@@ -70,11 +70,11 @@ export const DragDropZone = ({
           </svg>
         </motion.div>
 
-        <p className="serif mb-1 text-[18px] text-ink">
+        <p className="serif text-ink mb-1 text-[18px]">
           {isDragging ? 'Drop images here' : 'Capture your planner'}
         </p>
         {isDragging ? null : (
-          <p className="mb-5 text-[13px] text-graphite">
+          <p className="text-graphite mb-5 text-[13px]">
             Photograph the front and back, upload scans, or paste an image with
             Ctrl+V or ⌘V
           </p>

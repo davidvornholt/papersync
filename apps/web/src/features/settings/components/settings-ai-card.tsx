@@ -33,7 +33,7 @@ export const SettingsAICard = ({
     return (
       <Card>
         <CardHeader>
-          <h3 className="serif text-[20px] text-ink">Claude Sonnet 5.6</h3>
+          <h3 className="serif text-ink text-[20px]">Claude Sonnet 5.6</h3>
         </CardHeader>
         <CardContent className="space-y-3">
           <p>Medium effort through the Claude API.</p>
@@ -49,7 +49,7 @@ export const SettingsAICard = ({
   return (
     <Card>
       <CardHeader>
-        <h2 className="serif text-[20px] text-ink tracking-[-0.022em]">
+        <h2 className="serif text-ink text-[20px] tracking-[-0.022em]">
           AI provider
         </h2>
       </CardHeader>

@@ -88,11 +88,11 @@ const ToastItem = ({
     layout={true}
     variants={toastMotion}
     {...presence}
-    className={`pointer-events-auto w-full overflow-hidden shadow-soft sm:min-w-[280px] sm:max-w-[400px] ${toastStyles[toast.type]}`}
+    className={`shadow-soft pointer-events-auto w-full overflow-hidden sm:max-w-[400px] sm:min-w-[280px] ${toastStyles[toast.type]}`}
   >
     <div className="flex items-center gap-3 px-4 py-3">
-      <span className="font-medium text-lg">{toastIcons[toast.type]}</span>
-      <p className="flex-1 font-medium text-inherit text-sm">{toast.message}</p>
+      <span className="text-lg font-medium">{toastIcons[toast.type]}</span>
+      <p className="flex-1 text-sm font-medium text-inherit">{toast.message}</p>
       <button
         type="button"
         onClick={() => onDismiss(toast.id)}
@@ -103,9 +103,9 @@ const ToastItem = ({
       </button>
     </div>
     {toast.duration && toast.duration > 0 ? (
-      <div className="h-px bg-paper/20">
+      <div className="bg-paper/20 h-px">
         <motion.div
-          className="h-full origin-left bg-paper/50"
+          className="bg-paper/50 h-full origin-left"
           initial={{ scaleX: 1 }}
           animate={{ scaleX: 0 }}
           transition={{

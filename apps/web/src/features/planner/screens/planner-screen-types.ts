@@ -26,7 +26,4 @@ export const DAY_SHORT_LABELS: Record<DayOfWeek, string> = {
 };
 
 export type PreviewPanelState =
-  | 'configure'
-  | 'generating'
-  | 'generated'
-  | 'error';
+  'configure' | 'generating' | 'generated' | 'error';

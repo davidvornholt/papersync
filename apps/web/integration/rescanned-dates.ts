@@ -102,12 +102,10 @@ it('a rescan that reads a new deadline after a corrected one shows it for review
         options,
       );
       const rescan = (yield* reconcileHomework(scan(movedDate))).entries;
-      return rescan.map(
-        (item): ReadonlyArray<string | undefined> => [
-          item.action,
-          item.dueDate,
-        ],
-      );
+      return rescan.map((item): ReadonlyArray<string | undefined> => [
+        item.action,
+        item.dueDate,
+      ]);
     }),
   );
   expect(result).toEqual([['modify', movedDate]]);
@@ -136,13 +134,11 @@ it('applying the week to a rescan that reads the date as before recognizes the c
         rescan.map((item) => ({ ...item, id: 'review-2' })),
         options.weekId,
       );
-      return reviewed.map(
-        (item): ReadonlyArray<string | null | undefined> => [
-          item.action,
-          item.dueDate,
-          item.savedDueDate,
-        ],
-      );
+      return reviewed.map((item): ReadonlyArray<string | null | undefined> => [
+        item.action,
+        item.dueDate,
+        item.savedDueDate,
+      ]);
     }),
   );
   expect(result).toEqual([['skip', entry.dueDate, correctedDate]]);
@@ -238,12 +234,10 @@ for (const [label, edit, expected] of [
             }
           : { ...rescan, id: 'review-2' };
         const applied = yield* reconcileReviewWeek([reviewed], nextWeek);
-        return applied.map(
-          (item): ReadonlyArray<string | undefined> => [
-            item.action,
-            item.dueDate,
-          ],
-        );
+        return applied.map((item): ReadonlyArray<string | undefined> => [
+          item.action,
+          item.dueDate,
+        ]);
       }),
     );
     expect(result).toEqual([['add', expected]]);

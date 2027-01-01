@@ -1,5 +1,5 @@
 import { scanWcag22AaViolations } from '@davidvornholt/browser-testing/axe';
-import type * as playwright from '@playwright/test';
+import type { Page } from '@playwright/test';
 import { appOrigin } from './addresses';
 import { expect, test } from './fixtures';
 import { createSessionCookies } from './sign-in';
@@ -101,7 +101,7 @@ type StoredSettings = {
   readonly school: typeof school | null;
 };
 
-const storeDemoSchool = async (page: playwright.Page) => {
+const storeDemoSchool = async (page: Page) => {
   const current: StoredSettings = await (
     await page.request.get('/api/settings')
   ).json();

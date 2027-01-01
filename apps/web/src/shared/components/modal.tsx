@@ -76,7 +76,7 @@ export const Modal = ({
         event.preventDefault();
         onClose();
       }}
-      className={`paper-dialog m-auto max-h-[90dvh] w-[calc(100%-2rem)] overflow-y-auto border border-hairline bg-paper p-6 text-ink ${sizeClasses[size]}`}
+      className={`paper-dialog border-hairline bg-paper text-ink m-auto max-h-[90dvh] w-[calc(100%-2rem)] overflow-y-auto border p-6 ${sizeClasses[size]}`}
     >
       <div className="flex items-start justify-between gap-4">
         <div>
@@ -86,7 +86,7 @@ export const Modal = ({
             </h2>
           ) : null}
           {description ? (
-            <p id={descriptionId} className="mt-2 text-ink-soft">
+            <p id={descriptionId} className="text-ink-soft mt-2">
               {description}
             </p>
           ) : null}
@@ -95,7 +95,7 @@ export const Modal = ({
           type="button"
           onClick={onClose}
           aria-label="Close dialog"
-          className="min-h-10 min-w-10 border border-hairline"
+          className="border-hairline min-h-10 min-w-10 border"
         >
           ×
         </button>

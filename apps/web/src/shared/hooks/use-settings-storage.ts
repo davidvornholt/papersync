@@ -62,7 +62,7 @@ export const loadSettings = () =>
     const remote = yield* requestSettings({ method: 'GET' });
     const ai = yield* loadBrowserAI();
     return {
-      settings: { ...defaultSettings, ai, ...(remote.school ?? {}) },
+      settings: { ...defaultSettings, ai, ...remote.school },
       revision: remote.revision,
     };
   });

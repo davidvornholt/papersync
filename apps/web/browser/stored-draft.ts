@@ -1,4 +1,4 @@
-import type * as playwright from '@playwright/test';
+import type { Page } from '@playwright/test';
 
 // What Scan has committed to IndexedDB, read the way Scan reads it after a
 // reload. Call these only once Scan has opened its database.
@@ -7,7 +7,7 @@ type StoredReview = {
   jobId: string | null;
   tasks: Array<string>;
 };
-export const readStoredReview = (page: playwright.Page) =>
+export const readStoredReview = (page: Page) =>
   page.evaluate(
     () =>
       new Promise<StoredReview>((resolve, reject) => {
@@ -39,7 +39,7 @@ type StoredPage = {
   height: number;
   mostlyLight: boolean;
 };
-export const readStoredPages = (page: playwright.Page) =>
+export const readStoredPages = (page: Page) =>
   page.evaluate(
     () =>
       new Promise<Array<StoredPage>>((resolve, reject) => {

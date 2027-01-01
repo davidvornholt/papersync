@@ -10,7 +10,7 @@ import {
 } from './connection';
 import type { ExtractedEntry } from './entry';
 import { enqueueHomework, getPendingHomework } from './queue';
-import { type ReviewWeekResult, reconcileReviewWeek } from './review-week';
+import { reconcileReviewWeek, type ReviewWeekResult } from './review-week';
 export const getConnectionStatus = async () => {
   await requireSession();
   return databaseRuntime.runPromise(

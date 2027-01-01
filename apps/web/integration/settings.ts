@@ -1,4 +1,3 @@
-// biome-ignore lint/nursery/noBunModules: This integration entrypoint runs only under Bun, via test:integration.
 import { expect, it } from 'bun:test';
 import { PgClient } from '@effect/sql-pg';
 import { databaseRuntime } from '@papersync/db/runtime';

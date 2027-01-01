@@ -9,8 +9,8 @@ import type {
   ScanDraftStoreError,
 } from '../errors/scan-client';
 import {
-  type StoredReview,
   scanDraft,
+  type StoredReview,
   takeSharedPhotos,
 } from './scan-draft-store';
 import type { ScanNotify, ScanPage, ScanState } from './use-scan-types';
